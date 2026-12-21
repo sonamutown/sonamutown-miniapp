@@ -43,7 +43,9 @@
   tabs.forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
   function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',2300)}
   document.getElementById('postBtn').addEventListener('click',()=>{const name=document.getElementById('author').value.trim()||'Guest';const value=document.getElementById('postText').value.trim();if(!value){toast('Please write something first.');return;}const post=document.createElement('div');post.className='post';const top=document.createElement('div');top.className='post-top';top.textContent='🌐 Global · '+name;const body=document.createElement('p');body.textContent=value;const actions=document.createElement('div');actions.className='actions';actions.textContent='♡ Like　　💬 Comment';post.append(top,body,actions);document.getElementById('posts').prepend(post);document.getElementById('postText').value='';toast('Your post was added to this preview.');});
-  document.querySelectorAll('[data-lesson]').forEach(b=>b.addEventListener('click',()=>toast(b.dataset.lesson+' will be connected in the next stage.')));
+  document.querySelectorAll('[data-lesson]').forEach((b,i)=>b.addEventListener('click',()=>{learnCategory='learn-step'+(i+1);
+ document.getElementById('learnBoardTitle').textContent='Step '+(i+1)+' Board 📚 '+b.dataset.lesson;
+ loadLearn();loadQA();document.getElementById('learnBoardTitle').scrollIntoView({behavior:'smooth'});}));
   document.getElementById('speakBtn').addEventListener('click',()=>{if('speechSynthesis'in window){const u=new SpeechSynthesisUtterance('안녕하세요');u.lang='ko-KR';speechSynthesis.speak(u);}else toast('Audio is not supported in this browser.');});
   document.getElementById('langBtn').addEventListener('click',()=>toast('Korean interface coming soon. English is the default.'));
   let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
@@ -53,7 +55,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const sb=window.supabase.createClient('https://wgtpxscigblediugqqtq.supabase.co','sb_publishable_WT9OZ9m8kCTErjpsRI5twg_QVrM0T5a');
-let me=null,myProfile=null;
+let learnCategory='learn';let me=null,myProfile=null;
 async function uploadImage(inputId){const f=document.getElementById(inputId).files[0];if(!f)return null;
  if(f.size>10*1024*1024){toast('Photo must be under 10MB.');throw new Error('big');}
  const path=me.id+'/'+Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_');
