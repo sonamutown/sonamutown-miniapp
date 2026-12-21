@@ -86,7 +86,7 @@ async function refreshAuth(){const {data}=await sb.auth.getUser();me=data.user||
  const cb=document.getElementById('countryPostBtn');if(cb){cb.disabled=!me;cb.style.opacity=me?'1':'.45';cb.textContent=me?'Post':'Log in to Post';}
  const qb=document.getElementById('qaPostBtn');if(qb){qb.disabled=!me;qb.style.opacity=me?'1':'.45';qb.textContent=me?'Ask':'Log in to Ask';}
  const pb=document.getElementById('postBtn');if(pb){pb.disabled=!me;pb.style.opacity=me?'1':'.45';pb.textContent=me?'Post':'Log in to Post';}
- const ae=document.getElementById('adminEmail');if(ae)ae.style.display='block';const at=document.getElementById('adminTab');if(at){at.style.display=isAdmin?'block':'none';at.onclick=()=>go('admin');}
+ const ae=document.getElementById('adminEmail');if(ae)ae.style.display='block';const at=document.getElementById('adminTab');if(at){at.style.display=isAdmin?'block':'none';at.onclick=()=>{go('admin');document.getElementById('membersBtn').click();};}
  const lb=document.getElementById('learnPostBtn');if(lb){lb.disabled=!isAdmin;lb.style.opacity=isAdmin?'1':'.45';lb.textContent=isAdmin?'Post':'Admin Only';} if(typeof loadQA==='function')loadQA();loadPosts();loadLearn();}
 async function loadPosts(){const {data,error}=await sb.from('posts').select('*').eq('category','community').order('created_at',{ascending:false}).limit(50);
  if(error||!data)return;const box=document.getElementById('posts');box.innerHTML='';
