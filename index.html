@@ -46,7 +46,11 @@
   document.querySelectorAll('[data-lesson]').forEach((b,i)=>b.addEventListener('click',()=>{learnCategory='learn-step'+(i+1);
  document.getElementById('learnBoardTitle').textContent='Step '+(i+1)+' Board 📚 '+b.dataset.lesson;
  loadLearn();loadQA();document.getElementById('learnBoardTitle').scrollIntoView({behavior:'smooth'});}));
-  document.getElementById('speakBtn').addEventListener('click',()=>{if('speechSynthesis'in window){const u=new SpeechSynthesisUtterance('안녕하세요');u.lang='ko-KR';speechSynthesis.speak(u);}else toast('Audio is not supported in this browser.');});
+  document.getElementById('speakBtn').addEventListener('click',()=>{if(!('speechSynthesis'in window)){toast('Audio is not supported in this browser.');return;}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('안녕하세요');u.lang='ko-KR';u.rate=.85;
+ const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith('ko'));if(v)u.voice=v;
+ speechSynthesis.speak(u);toast('🔊 안녕하세요');});
+ if('speechSynthesis'in window)speechSynthesis.getVoices();
   document.getElementById('langBtn').addEventListener('click',()=>toast('Korean interface coming soon. English is the default.'));
   let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
   document.getElementById('installBtn').addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null;}else toast('Choose “Add to Home Screen” in your browser menu.');});
