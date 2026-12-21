@@ -71,7 +71,7 @@ async function refreshAuth(){const {data}=await sb.auth.getUser();me=data.user||
  ['learnText','learnVideoLink','learnVideoFile','learnImage'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!isAdmin;});
  const qb=document.getElementById('qaPostBtn');if(qb){qb.disabled=!me;qb.style.opacity=me?'1':'.45';qb.textContent=me?'Ask':'Log in to Ask';}
  const pb=document.getElementById('postBtn');if(pb){pb.disabled=!me;pb.style.opacity=me?'1':'.45';pb.textContent=me?'Post':'Log in to Post';}
- const lb=document.getElementById('learnPostBtn');if(lb){lb.disabled=!isAdmin;lb.style.opacity=isAdmin?'1':'.45';lb.textContent=isAdmin?'Post':'Admin Only';}}
+ const lb=document.getElementById('learnPostBtn');if(lb){lb.disabled=!isAdmin;lb.style.opacity=isAdmin?'1':'.45';lb.textContent=isAdmin?'Post':'Admin Only';} if(typeof loadQA==='function')loadQA();}
 async function loadPosts(){const {data,error}=await sb.from('posts').select('*').eq('category','community').order('created_at',{ascending:false}).limit(50);
  if(error||!data)return;const box=document.getElementById('posts');box.innerHTML='';
  data.forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent='🌐 '+(post.country||'Global')+' · '+post.nickname+' · '+new Date(post.created_at).toLocaleDateString();const b=document.createElement('p');b.textContent=post.body;d.append(t,b);addImage(d,post);box.append(d);});
@@ -116,10 +116,28 @@ document.getElementById('learnPostBtn').addEventListener('click',async()=>{if(!(
  let image_url=null;try{image_url=await uploadImage('learnImage');}catch(e){return;} const {error}=await sb.from('posts').insert({category:learnCategory,video_url,image_url,author_id:me.id,nickname:myProfile?myProfile.nickname:'Guest',country:myProfile?myProfile.country:'Global',body});
  if(error){toast(error.message);return;}document.getElementById('learnText').value='';document.getElementById('learnVideoLink').value='';document.getElementById('learnVideoFile').value='';toast('Posted! 📚');loadLearn();});
 document.querySelectorAll('[data-lesson]').forEach((b,i)=>{const c=b.cloneNode(true);b.replaceWith(c);c.addEventListener('click',()=>{learnCategory='learn-step'+(i+1);document.getElementById('learnBoardTitle').textContent='Step '+(i+1)+' Board 📚 '+c.dataset.lesson;loadLearn();document.getElementById('learnBoardTitle').scrollIntoView({behavior:'smooth'});});});
-async function loadQA(){const {data}=await sb.from('posts').select('*').eq('category',learnCategory+'-qa').order('created_at',{ascending:false}).limit(50);
+async function loadQA(){const {data}=await sb.from('posts').select('*').eq('category',learnCategory+'-qa').order('created_at',{ascending:true}).limit(200);
  const box=document.getElementById('qaPosts');if(!box)return;box.innerHTML='';
- (data||[]).forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent='💬 '+(post.country||'Global')+' · '+post.nickname;const b=document.createElement('p');b.textContent=post.body;d.append(t,b);addImage(d,post);box.append(d);});
- if(!data||!data.length)box.innerHTML='<div class="post"><p>No questions yet. Ask the first one! 💬</p></div>';}
+ const all=data||[];const marker=/^\u27aaREPLY:(\d+):/;
+ const questions=all.filter(post=>!marker.test(post.body)).reverse();
+ const replies={};all.forEach(post=>{const m=post.body.match(marker);if(m){(replies[m[1]]=replies[m[1]]||[]).push(post);}});
+ questions.forEach(post=>{const d=document.createElement('div');d.className='post';
+  const t=document.createElement('div');t.className='post-top';t.textContent='💬 '+(post.country||'Global')+' · '+post.nickname;
+  const b=document.createElement('p');b.textContent=post.body;d.append(t,b);addImage(d,post);
+  (replies[post.id]||[]).forEach(r=>{const rd=document.createElement('div');rd.style.cssText='margin:8px 0 0 14px;padding:10px 12px;background:var(--mint);border-radius:12px';
+   const rt=document.createElement('div');rt.className='post-top';rt.textContent='↪ '+(r.country||'Global')+' · '+r.nickname;
+   const rb=document.createElement('p');rb.style.margin='5px 0 0';rb.textContent=r.body.replace(marker,'');
+   rd.append(rt,rb);d.append(rd);});
+  if(me){const row=document.createElement('div');row.style.cssText='display:flex;gap:7px;margin-top:10px';
+   const input=document.createElement('input');input.placeholder='Write an answer...';input.style.cssText='flex:1;border:1px solid var(--line);border-radius:11px;padding:10px;min-width:0';
+   const btn=document.createElement('button');btn.className='send';btn.textContent='Answer';
+   btn.addEventListener('click',async()=>{const body=input.value.trim();if(!body){toast('Write an answer first.');return;}
+    const {error}=await sb.from('posts').insert({category:learnCategory+'-qa',author_id:me.id,nickname:myProfile?myProfile.nickname:'Guest',country:myProfile?myProfile.country:'Global',body:'\u27aaREPLY:'+post.id+':'+body});
+    if(error){toast(error.message);return;}toast('Answer posted! 💬');loadQA();});
+   row.append(input,btn);d.append(row);}
+  else{const note=document.createElement('div');note.className='note';note.textContent='Log in to answer.';d.append(note);}
+  box.append(d);});
+ if(!questions.length)box.innerHTML='<div class="post"><p>No questions yet. Ask the first one! 💬</p></div>';}
 document.getElementById('qaPostBtn').addEventListener('click',async()=>{if(!me){toast('Please sign up or log in on My Page first.');go('mypage');return;}
  const body=document.getElementById('qaText').value.trim();if(!body){toast('Write a question first.');return;}
  let image_url=null;try{image_url=await uploadImage('qaImage');}catch(e){return;} const {error}=await sb.from('posts').insert({category:learnCategory+'-qa',image_url,author_id:me.id,nickname:myProfile?myProfile.nickname:'Guest',country:myProfile?myProfile.country:'Global',body});
