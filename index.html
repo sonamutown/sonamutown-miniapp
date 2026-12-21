@@ -73,7 +73,7 @@ function adminTools(d,post,reload){if(!(myProfile&&myProfile.is_admin))return;
  del.addEventListener('click',async()=>{if(!confirm('Delete this post?'))return;
   const {error}=await sb.from('posts').delete().eq('id',post.id);toast(error?error.message:'Deleted.');reload();});
  row.append(e,del);d.append(row);}
-function addImage(d,post){if(post.image_url){const img=document.createElement('img');img.src=post.image_url;img.style.cssText='width:100%;border-radius:14px;margin-top:8px';img.loading='lazy';d.append(img);}}
+function addImage(d,post){const vw=document.createElement('div');vw.className='note';vw.textContent='👁 '+(post.views||0)+' views';d.append(vw);sb.rpc('bump_views',{post_id:post.id});if(post.image_url){const img=document.createElement('img');img.src=post.image_url;img.style.cssText='width:100%;border-radius:14px;margin-top:8px';img.loading='lazy';d.append(img);}}
 async function refreshAuth(){const {data}=await sb.auth.getUser();me=data.user||null;
  if(me){const {data:prof}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();myProfile=prof;}
  document.getElementById('authBox').style.display=me?'none':'block';
