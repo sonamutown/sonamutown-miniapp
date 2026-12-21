@@ -165,7 +165,7 @@ document.getElementById('qaPostBtn').addEventListener('click',async()=>{if(!me){
  const {error}=await sb.from('posts').insert({category:learnCategory+'-qa',image_url,author_id:me.id,nickname:myProfile?myProfile.nickname:'Guest',country:myProfile?myProfile.country:'Global',body});
  if(error){toast(error.message);return;}document.getElementById('qaText').value='';toast('Question posted! 💬');loadQA();});
 document.getElementById('membersBtn').addEventListener('click',async()=>{const box=document.getElementById('membersList');box.innerHTML='Loading...';
- const {data,error}=await sb.functions.invoke('list-members',{body:{}});
+ const {data:sess}=await sb.auth.getSession();const res=await fetch('https://wgtpxscigblediugqqtq.supabase.co/functions/v1/list-members',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(sess.session?sess.session.access_token:'')},body:'{}'});const data=await res.json();const error=res.ok?null:{message:data.error||res.status};
  if(error){let msg=error.message;try{const j=await error.context.json();msg=j.error||msg;}catch(e){}box.textContent=msg+' (logged in as '+(me?me.email:'guest')+')';return;}
  box.innerHTML='';const head=document.createElement('div');head.className='note';head.textContent='Total '+data.members.length+' members';box.append(head);
  data.members.forEach(m=>{const d=document.createElement('div');d.className='post';d.textContent=flagOf(m.country)+' '+m.nickname+' · '+m.email+' · '+m.country+(m.is_admin?' · Admin':'');box.append(d);});});
@@ -173,7 +173,7 @@ document.getElementById('mailBtn').addEventListener('click',async()=>{const subj
  if(!subject||!body){toast('Write subject and message.');return;}
  if(!confirm('Send email to ALL members?'))return;
  toast('Sending...');
- const {data,error}=await sb.functions.invoke('send-broadcast',{body:{subject,body}});
+ const {data:sess2}=await sb.auth.getSession();const res2=await fetch('https://wgtpxscigblediugqqtq.supabase.co/functions/v1/send-broadcast',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(sess2.session?sess2.session.access_token:'')},body:JSON.stringify({subject,body})});const data=await res2.json();const error=res2.ok?null:{message:data.error||res2.status};
  toast(error?error.message:('Sent to '+data.sent+' / '+data.total+' members 📧'));});
 refreshAuth();loadPosts();loadMembers();loadLearn();
 </script>
