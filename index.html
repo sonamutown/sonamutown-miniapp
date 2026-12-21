@@ -60,8 +60,11 @@ async function refreshAuth(){const {data}=await sb.auth.getUser();me=data.user||
  document.getElementById('memberBox').style.display=me?'block':'none';
  if(me)document.getElementById('memberInfo').textContent='🌲 '+(myProfile?myProfile.nickname+' · '+(myProfile.country||''):me.email);
  document.getElementById('authState').textContent=me?('Posting as '+(myProfile?myProfile.nickname:me.email)):'Guests can read. Sign up or log in on My Page to post.';
- ['postText','learnText','learnVideoLink','learnVideoFile'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!me;});
- document.querySelectorAll('#postBtn,#learnPostBtn').forEach(b=>{b.disabled=!me;b.style.opacity=me?'1':'.45';b.textContent=me?'Post':'Log in to Post';});}
+ ['postText'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!me;});
+ const isAdmin=!!(myProfile&&myProfile.is_admin);
+ ['learnText','learnVideoLink','learnVideoFile'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!isAdmin;});
+ const pb=document.getElementById('postBtn');if(pb){pb.disabled=!me;pb.style.opacity=me?'1':'.45';pb.textContent=me?'Post':'Log in to Post';}
+ const lb=document.getElementById('learnPostBtn');if(lb){lb.disabled=!isAdmin;lb.style.opacity=isAdmin?'1':'.45';lb.textContent=isAdmin?'Post':'Admin Only';}}
 async function loadPosts(){const {data,error}=await sb.from('posts').select('*').eq('category','community').order('created_at',{ascending:false}).limit(50);
  if(error||!data)return;const box=document.getElementById('posts');box.innerHTML='';
  data.forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent='🌐 '+(post.country||'Global')+' · '+post.nickname+' · '+new Date(post.created_at).toLocaleDateString();const b=document.createElement('p');b.textContent=post.body;d.append(t,b);box.append(d);});
@@ -95,7 +98,7 @@ let learnCategory='learn';async function loadLearn(){const {data}=await sb.from(
  if(post.video_url){const yt=post.video_url.match(/(?:shorts\/|youtu\.be\/|v=)([\w-]{6,})/);if(yt){const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+yt[1];f.style.cssText='width:100%;aspect-ratio:9/16;max-height:520px;border:0;border-radius:14px';f.allowFullscreen=true;d.append(f);}else{const v=document.createElement('video');v.src=post.video_url;v.controls=true;v.playsInline=true;v.style.cssText='width:100%;max-height:520px;border-radius:14px;background:#000';d.append(v);}}
  box.append(d);});
  if(!data||!data.length)box.innerHTML='<div class="post"><p>No questions yet. Ask the first one! 📚</p></div>';}
-document.getElementById('learnPostBtn').addEventListener('click',async()=>{if(!me){toast('Please sign up or log in on My Page first.');go('mypage');return;}
+document.getElementById('learnPostBtn').addEventListener('click',async()=>{if(!(myProfile&&myProfile.is_admin)){toast('Only the admin can post in Step boards.');return;}if(!me){toast('Please sign up or log in on My Page first.');go('mypage');return;}
  const body=document.getElementById('learnText').value.trim();if(!body){toast('Write something first.');return;}
  let video_url=document.getElementById('learnVideoLink').value.trim()||null;
  const file=document.getElementById('learnVideoFile').files[0];
