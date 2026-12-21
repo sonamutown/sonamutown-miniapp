@@ -59,6 +59,15 @@ async function uploadImage(inputId){const f=document.getElementById(inputId).fil
  const path=me.id+'/'+Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_');
  const {error}=await sb.storage.from('videos').upload(path,f);if(error){toast(error.message);throw error;}
  return sb.storage.from('videos').getPublicUrl(path).data.publicUrl;}
+function adminTools(d,post,reload){if(!(myProfile&&myProfile.is_admin))return;
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:10px';
+ const e=document.createElement('button');e.className='outline';e.textContent='✏️ Edit';
+ e.addEventListener('click',async()=>{const body=prompt('Edit post',post.body);if(body==null)return;
+  const {error}=await sb.from('posts').update({body}).eq('id',post.id);toast(error?error.message:'Updated!');reload();});
+ const del=document.createElement('button');del.className='outline';del.textContent='🗑 Delete';
+ del.addEventListener('click',async()=>{if(!confirm('Delete this post?'))return;
+  const {error}=await sb.from('posts').delete().eq('id',post.id);toast(error?error.message:'Deleted.');reload();});
+ row.append(e,del);d.append(row);}
 function addImage(d,post){if(post.image_url){const img=document.createElement('img');img.src=post.image_url;img.style.cssText='width:100%;border-radius:14px;margin-top:8px';img.loading='lazy';d.append(img);}}
 async function refreshAuth(){const {data}=await sb.auth.getUser();me=data.user||null;
  if(me){const {data:prof}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();myProfile=prof;}
@@ -74,7 +83,7 @@ async function refreshAuth(){const {data}=await sb.auth.getUser();me=data.user||
  const lb=document.getElementById('learnPostBtn');if(lb){lb.disabled=!isAdmin;lb.style.opacity=isAdmin?'1':'.45';lb.textContent=isAdmin?'Post':'Admin Only';} if(typeof loadQA==='function')loadQA();}
 async function loadPosts(){const {data,error}=await sb.from('posts').select('*').eq('category','community').order('created_at',{ascending:false}).limit(50);
  if(error||!data)return;const box=document.getElementById('posts');box.innerHTML='';
- data.forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent='🌐 '+(post.country||'Global')+' · '+post.nickname+' · '+new Date(post.created_at).toLocaleDateString();const b=document.createElement('p');b.textContent=post.body;d.append(t,b);addImage(d,post);box.append(d);});
+ data.forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent='🌐 '+(post.country||'Global')+' · '+post.nickname+' · '+new Date(post.created_at).toLocaleDateString();const b=document.createElement('p');b.textContent=post.body;d.append(t,b);addImage(d,post);adminTools(d,post,loadPosts);box.append(d);});
  if(!data.length)box.innerHTML='<div class="post"><p>Be the first to share your story! 🌲</p></div>';}
 document.getElementById('signupBtn').addEventListener('click',async()=>{const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value,nickname=document.getElementById('nickname').value.trim()||'Guest',country=document.getElementById('country').value.trim();
  const {data,error}=await sb.auth.signUp({email,password});if(error){toast(error.message);return;}
@@ -103,7 +112,7 @@ let learnCategory='learn';async function loadLearn(){const {data}=await sb.from(
  const box=document.getElementById('learnPosts');if(!box)return;box.innerHTML='';
  (data||[]).forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent='📚 '+(post.country||'Global')+' · '+post.nickname;const b=document.createElement('p');b.textContent=post.body;d.append(t,b);
  addImage(d,post);if(post.video_url){const yt=post.video_url.match(/(?:shorts\/|youtu\.be\/|v=)([\w-]{6,})/);if(yt){const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+yt[1];f.style.cssText='width:100%;aspect-ratio:9/16;max-height:520px;border:0;border-radius:14px';f.allowFullscreen=true;d.append(f);}else{const v=document.createElement('video');v.src=post.video_url;v.controls=true;v.playsInline=true;v.style.cssText='width:100%;max-height:520px;border-radius:14px;background:#000';d.append(v);}}
- box.append(d);});
+ adminTools(d,post,loadLearn);box.append(d);});
  if(!data||!data.length)box.innerHTML='<div class="post"><p>No questions yet. Ask the first one! 📚</p></div>';}
 document.getElementById('learnPostBtn').addEventListener('click',async()=>{if(!(myProfile&&myProfile.is_admin)){toast('Only the admin can post in Step boards.');return;}if(!me){toast('Please sign up or log in on My Page first.');go('mypage');return;}
  const body=document.getElementById('learnText').value.trim();if(!body){toast('Write something first.');return;}
@@ -135,7 +144,7 @@ async function loadQA(){const {data}=await sb.from('posts').select('*').eq('cate
     const {error}=await sb.from('posts').insert({category:learnCategory+'-qa',author_id:me.id,nickname:myProfile?myProfile.nickname:'Guest',country:myProfile?myProfile.country:'Global',body:'\u27aaREPLY:'+post.id+':'+body});
     if(error){toast(error.message);return;}toast('Answer posted! 💬');loadQA();});
    row.append(input,btn);d.append(row);}
-  else{const note=document.createElement('div');note.className='note';note.textContent='Log in to answer.';d.append(note);}
+  adminTools(d,post,loadQA);if(!me){const note=document.createElement('div');note.className='note';note.textContent='Log in to answer.';d.append(note);}
   box.append(d);});
  if(!questions.length)box.innerHTML='<div class="post"><p>No questions yet. Ask the first one! 💬</p></div>';}
 document.getElementById('qaPostBtn').addEventListener('click',async()=>{if(!me){toast('Please sign up or log in on My Page first.');go('mypage');return;}
