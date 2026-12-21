@@ -123,7 +123,7 @@ document.querySelectorAll('[data-country]').forEach(b=>b.addEventListener('click
 document.getElementById('countryPostBtn').addEventListener('click',async()=>{if(!me){toast('Please sign up or log in on My Page first.');go('mypage');return;}
  const body=document.getElementById('countryText').value.trim();if(!body){toast('Write something first.');return;}
  let image_url=null;try{image_url=await uploadImage('countryImage');}catch(e){return;}
- const {error}=await sb.from('posts').insert({category:'country-'+currentCountry,image_url,author_id:me.id,nickname:myProfile?myProfile.nickname:'Guest',country:currentCountry,body});
+ const {error}=await sb.from('posts').insert({category:'country-'+currentCountry,image_url,author_id:me.id,nickname:myProfile?myProfile.nickname:'Guest',country:myProfile?myProfile.country:'Global',body});
  if(error){toast(error.message);return;}document.getElementById('countryText').value='';toast('Posted! 🌲');loadCountry();});
 async function loadQA(){const {data}=await sb.from('posts').select('*').eq('category',learnCategory+'-qa').order('created_at',{ascending:true}).limit(200);
  const box=document.getElementById('qaPosts');if(!box)return;box.innerHTML='';
