@@ -1,0 +1,12 @@
+{
+  "name": "SonamuTown - Korean to the World",
+  "short_name": "SonamuTown",
+  "description": "세계 사람들과 함께하는 무료 한국어 커뮤니티",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf6",
+  "theme_color": "#174b36",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
