@@ -59,6 +59,7 @@ async function uploadImage(inputId){const f=document.getElementById(inputId).fil
  const path=me.id+'/'+Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_');
  const {error}=await sb.storage.from('videos').upload(path,f);if(error){toast(error.message);throw error;}
  return sb.storage.from('videos').getPublicUrl(path).data.publicUrl;}
+function flagOf(c){const f={'Egypt':'🇪🇬','Morocco':'🇲🇦','Algeria':'🇩🇿','Colombia':'🇨🇴','Venezuela':'🇻🇪','Argentina':'🇦🇷','Brazil':'🇧🇷','Spain':'🇪🇸','India':'🇮🇳','South Korea':'🇰🇷','Japan':'🇯🇵','China':'🇨🇳','Vietnam':'🇻🇳','Thailand':'🇹🇭','Indonesia':'🇮🇩','Philippines':'🇵🇭','Malaysia':'🇲🇾','Mexico':'🇲🇽','Peru':'🇵🇪','France':'🇫🇷','Germany':'🇩🇪','Italy':'🇮🇹','United Kingdom':'🇬🇧','United States':'🇺🇸','Canada':'🇨🇦','Australia':'🇦🇺','Turkey':'🇹🇷','Saudi Arabia':'🇸🇦','UAE':'🇦🇪','Pakistan':'🇵🇰','Bangladesh':'🇧🇩','Nepal':'🇳🇵','Sri Lanka':'🇱🇰','Myanmar':'🇲🇲','Cambodia':'🇰🇭','Mongolia':'🇲🇳','Uzbekistan':'🇺🇿','Kazakhstan':'🇰🇿','Russia':'🇷🇺','Ukraine':'🇺🇦','Poland':'🇵🇱','Netherlands':'🇳🇱','Sweden':'🇸🇪','Nigeria':'🇳🇬','Kenya':'🇰🇪','South Africa':'🇿🇦','Tunisia':'🇹🇳','Jordan':'🇯🇴','Iraq':'🇮🇶','Iran':'🇮🇷','Global':'🌐'};return f[c]||'🌐';}
 function adminTools(d,post,reload){if(!(myProfile&&myProfile.is_admin))return;
  const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:10px';
  const e=document.createElement('button');e.className='outline';e.textContent='✏️ Edit';
@@ -86,7 +87,7 @@ async function refreshAuth(){const {data}=await sb.auth.getUser();me=data.user||
  const lb=document.getElementById('learnPostBtn');if(lb){lb.disabled=!isAdmin;lb.style.opacity=isAdmin?'1':'.45';lb.textContent=isAdmin?'Post':'Admin Only';} if(typeof loadQA==='function')loadQA();}
 async function loadPosts(){const {data,error}=await sb.from('posts').select('*').eq('category','community').order('created_at',{ascending:false}).limit(50);
  if(error||!data)return;const box=document.getElementById('posts');box.innerHTML='';
- data.forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent='🌐 '+(post.country||'Global')+' · '+post.nickname+' · '+new Date(post.created_at).toLocaleDateString();const b=document.createElement('p');b.textContent=post.body;d.append(t,b);addImage(d,post);adminTools(d,post,loadPosts);box.append(d);});
+ data.forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent=flagOf(post.country||'Global')+' '+(post.country||'Global')+' · '+post.nickname+' · '+new Date(post.created_at).toLocaleDateString();const b=document.createElement('p');b.textContent=post.body;d.append(t,b);addImage(d,post);adminTools(d,post,loadPosts);box.append(d);});
  if(!data.length)box.innerHTML='<div class="post"><p>Be the first to share your story! 🌲</p></div>';}
 document.getElementById('signupBtn').addEventListener('click',async()=>{const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value,nickname=document.getElementById('nickname').value.trim()||'Guest',country=document.getElementById('country').value.trim();
  const {data,error}=await sb.auth.signUp({email,password});if(error){toast(error.message);return;}
@@ -105,7 +106,7 @@ let currentCountry=null;
 async function loadCountry(){if(!currentCountry)return;
  const {data}=await sb.from('posts').select('*').eq('category','country-'+currentCountry).order('created_at',{ascending:false}).limit(50);
  const box=document.getElementById('countryPosts');box.innerHTML='';
- (data||[]).forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent='🌐 '+(post.country||currentCountry)+' · '+post.nickname;const b=document.createElement('p');b.textContent=post.body;d.append(t,b);addImage(d,post);adminTools(d,post,loadCountry);box.append(d);});
+ (data||[]).forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent=flagOf(post.country||currentCountry)+' '+(post.country||currentCountry)+' · '+post.nickname;const b=document.createElement('p');b.textContent=post.body;d.append(t,b);addImage(d,post);adminTools(d,post,loadCountry);box.append(d);});
  if(!data||!data.length)box.innerHTML='<div class="post"><p>No posts yet in '+currentCountry+'. Be the first! 🌲</p></div>';}
 document.querySelectorAll('[data-country]').forEach(b=>b.addEventListener('click',()=>{currentCountry=b.dataset.country;
  document.getElementById('countryBoard').style.display='block';
