@@ -62,8 +62,10 @@ async function uploadImage(inputId){const f=document.getElementById(inputId).fil
 function adminTools(d,post,reload){if(!(myProfile&&myProfile.is_admin))return;
  const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:10px';
  const e=document.createElement('button');e.className='outline';e.textContent='✏️ Edit';
- e.addEventListener('click',async()=>{const body=prompt('Edit post',post.body);if(body==null)return;
-  const {error}=await sb.from('posts').update({body}).eq('id',post.id);toast(error?error.message:'Updated!');reload();});
+ e.addEventListener('click',()=>{const ta=document.createElement('textarea');ta.value=post.body;ta.rows=8;ta.style.cssText='width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;margin-top:10px';
+  const save=document.createElement('button');save.className='send';save.textContent='Save';
+  save.addEventListener('click',async()=>{const {error}=await sb.from('posts').update({body:ta.value}).eq('id',post.id);toast(error?error.message:'Updated!');reload();});
+  d.append(ta,save);ta.focus();});
  const del=document.createElement('button');del.className='outline';del.textContent='🗑 Delete';
  del.addEventListener('click',async()=>{if(!confirm('Delete this post?'))return;
   const {error}=await sb.from('posts').delete().eq('id',post.id);toast(error?error.message:'Deleted.');reload();});
