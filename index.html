@@ -59,7 +59,9 @@ async function refreshAuth(){const {data}=await sb.auth.getUser();me=data.user||
  document.getElementById('authBox').style.display=me?'none':'block';
  document.getElementById('memberBox').style.display=me?'block':'none';
  if(me)document.getElementById('memberInfo').textContent='🌲 '+(myProfile?myProfile.nickname+' · '+(myProfile.country||''):me.email);
- document.getElementById('authState').textContent=me?('Posting as '+(myProfile?myProfile.nickname:me.email)):'Sign up or log in on My Page to post.';}
+ document.getElementById('authState').textContent=me?('Posting as '+(myProfile?myProfile.nickname:me.email)):'Guests can read. Sign up or log in on My Page to post.';
+ ['postText','learnText','learnVideoLink','learnVideoFile'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!me;});
+ document.querySelectorAll('#postBtn,#learnPostBtn').forEach(b=>{b.disabled=!me;b.style.opacity=me?'1':'.45';b.textContent=me?'Post':'Log in to Post';});}
 async function loadPosts(){const {data,error}=await sb.from('posts').select('*').eq('category','community').order('created_at',{ascending:false}).limit(50);
  if(error||!data)return;const box=document.getElementById('posts');box.innerHTML='';
  data.forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent='🌐 '+(post.country||'Global')+' · '+post.nickname+' · '+new Date(post.created_at).toLocaleDateString();const b=document.createElement('p');b.textContent=post.body;d.append(t,b);box.append(d);});
@@ -80,7 +82,7 @@ async function loadMembers(){const {data}=await sb.from('profiles').select('nick
  const box=document.getElementById('worldMembers');if(!data||!data.length){box.innerHTML='<div class="note">Members will appear here after sign-up. 🌲</div>';return;}
  box.innerHTML='<b>New members</b>'+data.map(m=>'<div class="post"><div class="post-top">🌐 '+(m.country||'Global')+'</div><p>'+m.nickname.replace(/</g,'&lt;')+'</p></div>').join('');}
 document.querySelectorAll('[data-country]').forEach(b=>b.addEventListener('click',async()=>{countryFilter=b.dataset.country==='Global'?null:b.dataset.country;go('community');
- const {data}=await (countryFilter?sb.from('posts').select('*').ilike('country',countryFilter).order('created_at',{ascending:false}):sb.from('posts').select('*').order('created_at',{ascending:false}));
+ const {data}=await (countryFilter?sb.from('posts').select('*').eq('category','community').ilike('country',countryFilter).order('created_at',{ascending:false}):sb.from('posts').select('*').eq('category','community').order('created_at',{ascending:false}));
  const box=document.getElementById('posts');box.innerHTML='<div class="note">'+(countryFilter?('Posts from '+countryFilter):'Posts from around the world')+'</div>';
  (data||[]).forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent='🌐 '+(post.country||'Global')+' · '+post.nickname;const bd=document.createElement('p');bd.textContent=post.body;d.append(t,bd);box.append(d);});
  if(!data||!data.length)box.innerHTML+='<div class="post"><p>No posts yet. Be the first! 🌲</p></div>';}));
