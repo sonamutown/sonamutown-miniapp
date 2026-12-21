@@ -166,7 +166,7 @@ document.getElementById('qaPostBtn').addEventListener('click',async()=>{if(!me){
  if(error){toast(error.message);return;}document.getElementById('qaText').value='';toast('Question posted! 💬');loadQA();});
 document.getElementById('membersBtn').addEventListener('click',async()=>{const box=document.getElementById('membersList');box.innerHTML='Loading...';
  const {data,error}=await sb.functions.invoke('list-members',{body:{}});
- if(error){box.textContent=error.message;return;}
+ if(error){let msg=error.message;try{const j=await error.context.json();msg=j.error||msg;}catch(e){}box.textContent=msg+' (logged in as '+(me?me.email:'guest')+')';return;}
  box.innerHTML='';const head=document.createElement('div');head.className='note';head.textContent='Total '+data.members.length+' members';box.append(head);
  data.members.forEach(m=>{const d=document.createElement('div');d.className='post';d.textContent=flagOf(m.country)+' '+m.nickname+' · '+m.email+' · '+m.country+(m.is_admin?' · Admin':'');box.append(d);});});
 document.getElementById('mailBtn').addEventListener('click',async()=>{const subject=document.getElementById('mailSubject').value.trim(),body=document.getElementById('mailBody').value.trim();
