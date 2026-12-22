@@ -12,6 +12,21 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SonamuTown">
+  <link rel="canonical" href="https://sonamutown.com/">
+  <link rel="alternate" hreflang="en" href="https://sonamutown.com/">
+  <link rel="alternate" hreflang="ko" href="https://sonamutown.com/ko/">
+  <link rel="alternate" hreflang="x-default" href="https://sonamutown.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SonamuTown">
+  <meta property="og:title" content="SonamuTown — Free Global Korean Learning Community">
+  <meta property="og:description" content="Learn Korean (Hangeul) together for free with learners worldwide.">
+  <meta property="og:url" content="https://sonamutown.com/">
+  <meta property="og:image" content="https://sonamutown.com/icon-512.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SonamuTown — Free Global Korean Learning Community">
+  <meta name="twitter:description" content="Korean (Hangeul) to the World! Join our free learning community.">
+  <meta name="twitter:image" content="https://sonamutown.com/icon-512.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SonamuTown","alternateName":"소나무타운","url":"https://sonamutown.com/","description":"A free global community to learn Korean (Hangeul) together.","sameAs":["https://www.youtube.com/@sonamutown","https://www.youtube.com/@sonamuclub","https://www.instagram.com/sonamuclub","https://www.threads.com/@sonamuclub","https://hellotalk.com/u/sonamutown"]}</script>
   <title>SonamuTown | Korean to the World</title>
   <style>
     :root{--green:#174b36;--green2:#26734d;--mint:#eaf3ed;--cream:#fbfaf6;--ink:#203129;--muted:#68766e;--line:#e3e9e4;--white:#fff;--shadow:0 10px 30px rgba(23,75,54,.08)}
@@ -198,7 +213,7 @@ function translateNode(root){const w=document.createTreeWalker(root,NodeFilter.S
  nodes.forEach(n=>{if(lang==='KO'){if(!origText.has(n))origText.set(n,n.nodeValue);const v=koText(origText.get(n));if(v&&n.nodeValue!==v)n.nodeValue=v;}
  else if(origText.has(n)&&n.nodeValue!==origText.get(n))n.nodeValue=origText.get(n);});
  (root.querySelectorAll?root.querySelectorAll('[placeholder],[title]'):[]).forEach(el=>{['placeholder','title'].forEach(a=>{if(!el.hasAttribute(a))return;let store=origAttr.get(el);if(!store){store={};origAttr.set(el,store);}if(!(a in store))store[a]=el.getAttribute(a);const v=lang==='KO'?(koText(store[a])||store[a]):store[a];if(el.getAttribute(a)!==v)el.setAttribute(a,v);});});}
-function setLang(l){lang=l;document.documentElement.lang=l==='KO'?'ko':'en';
+function setLang(l){lang=l;document.documentElement.lang=l==='KO'?'ko':'en';document.title=l==='KO'?'소나무타운 | 한글을 전 세계로':'SonamuTown | Korean to the World';
  const en=document.getElementById('langBtn'),ko=document.getElementById('koBtn');
  en.style.background=l==='EN'?'#1f8a57':'transparent';en.style.color=l==='EN'?'#fff':'#8aa596';
  ko.style.background=l==='KO'?'#1f8a57':'transparent';ko.style.color=l==='KO'?'#fff':'#8aa596';
