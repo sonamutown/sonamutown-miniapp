@@ -1,16 +1,41 @@
-# SonamuTown 소나무타운
+# SonamuTown (소나무타운)
 
 > Free Global Korean Learning Community — 글로벌 무료 한국어 학습 커뮤니티. A free community to learn Korean together, with English/Korean (EN/KO) pages, essential expressions with audio, travel guides, and community boards.
 
-## Key pages
-- [Home](https://sonamutown.com/): SonamuTown main page (English default)
-- [한국어 홈](https://sonamutown.com/ko/): Korean home page
-- [Learn Hangul](https://sonamutown.com/learn/hangul/): Korean alphabet — 14 basic consonants, 10 basic vowels, syllable blocks, first words
-- [Korean Greetings](https://sonamutown.com/learn/greetings/): 9 essential Korean expressions with romanization
-- [Travel Phrases](https://sonamutown.com/travel/seoul/): Korean phrases for traveling in South Korea
-- [FAQ](https://sonamutown.com/faq/): Frequently asked questions
+SonamuTown (소나무타운, "Pine Tree Town") is a free, open community where learners around the world study Korean and Hangeul together, share Korean culture and travel stories, and connect with friends worldwide.
 
-## Korean Shorts
+- **Mission**: Spread Hangeul to the world — learning, making mistakes, and growing together.
+- **Beliefs**: Language is for understanding people, not passing tests. Connection over competition. Mistakes are proof of growth.
+- **Promises**: Always open to everyone. Free learning for all. Every member is a person, not a number.
+- **Contact**: sonamu@sonamutown.com
+- **Languages**: English and Korean
+- **MCP server (read-only, no auth)**: https://sonamutown.com/mcp
+
+## Main Pages
+
+- [Home (English)](https://sonamutown.com/): Free global Korean learning community, Today's Korean, Learn Korean, Travel guides, and Global Community.
+- [Home (Korean)](https://sonamutown.com/ko/): 소나무타운 한국어 메인 페이지 (글로벌 무료 한국어 학습 커뮤니티).
+- [FAQ](https://sonamutown.com/faq/): Frequently asked questions about accounts, posting rules, safety, privacy, and getting started (bilingual EN/KO).
+
+## Korean Learning Guides
+
+- [Learn Hangul (Korean Alphabet)](https://sonamutown.com/learn/hangul/): Beginner guide to Korean consonants and vowels.
+- [Korean Greetings (9 Essential Expressions with Audio)](https://sonamutown.com/learn/greetings/): Daily essential Korean expressions with romanization, English meanings, and pronunciation audio.
+- [South Korea Travel Phrases](https://sonamutown.com/travel/seoul/): Practical Korean expressions for traveling in Seoul and South Korea.
+
+### 9 Essential Korean Expressions
+- 안녕하세요 (Annyeonghaseyo) — Hello
+- 감사합니다 (Gamsahamnida) — Thank you
+- 반갑습니다 (Bangapseumnida) — Nice to meet you
+- 사랑해요 (Saranghaeyo) — I love you
+- 맛있어요 (Masisseoyo) — It's delicious
+- 축하해요 (Chukhahaeyo) — Congratulations
+- 수고하셨어요 (Sugohasyeosseoyo) — Good work / Well done
+- 죄송합니다 (Joesonghamnida) — I am sorry
+- 괜찮아요 (Gwaenchanayo) — It is okay
+
+## Korean Shorts Pages
+
 - [King Sejong 세종대왕](https://sonamutown.com/shorts/king-sejong/): Korean Shorts page with phrase and romanization
 - [Cheonggyecheon 청계천](https://sonamutown.com/shorts/cheonggyecheon/): Korean Shorts page with phrase and romanization
 - [Seongsu-dong 성수동](https://sonamutown.com/shorts/seongsu-dong/): Korean Shorts page with phrase and romanization
@@ -18,9 +43,28 @@
 - [Starfield Library 스타필드 별마당도서관](https://sonamutown.com/shorts/starfield-library/): Korean Shorts page with phrase and romanization
 - [Hongdae Street 홍대거리](https://sonamutown.com/shorts/hongdae/): Korean Shorts page with phrase and romanization
 
-## About
-- Languages: English and Korean
-- Contact: sonamu@sonamutown.com
-- YouTube: https://www.youtube.com/@sonamutown
-- Instagram: https://www.instagram.com/sonamutown
-- MCP server (read-only, no auth): https://sonamutown.com/mcp
+## Policies & Guidelines
+
+- [Privacy Policy](https://sonamutown.com/privacy/)
+- [Terms of Use](https://sonamutown.com/terms/)
+- [Community Guidelines](https://sonamutown.com/guidelines/)
+
+## Official Channels
+
+- YouTube (SonamuTown): https://www.youtube.com/@sonamutown
+- YouTube (SonamuClub): https://www.youtube.com/@sonamuclub
+- Instagram (@sonamutown): https://www.instagram.com/sonamutown
+- Instagram (@sonamuclub): https://www.instagram.com/sonamuclub
+- Threads (@sonamupro): https://www.threads.com/@sonamupro
+
+## Highlighted YouTube Shorts
+
+- [10 Simple Vowels](https://www.youtube.com/shorts/EGLdY5TtX2c)
+- [14 Consonants](https://www.youtube.com/shorts/p4IISEG_E5k)
+- [7 Batchim Sounds](https://www.youtube.com/shorts/UmtDdIbjz4Q)
+- [King Sejong](https://www.youtube.com/shorts/G7S0U36DEHQ)
+- [Cheonggyecheon](https://www.youtube.com/shorts/s55WktpS5Z4)
+- [Seongsu-dong](https://www.youtube.com/shorts/Rv9eL72GSU0)
+- [Myeongdong](https://www.youtube.com/shorts/OztkTVap7K0)
+- [Starfield Library](https://www.youtube.com/shorts/AI4QJHHQDSs)
+- [Hongdae Street](https://www.youtube.com/shorts/zs432L0SnG4)
