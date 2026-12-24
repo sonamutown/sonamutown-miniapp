@@ -10,6 +10,14 @@
 - [Travel Phrases](https://sonamutown.com/travel/seoul/): Korean phrases for traveling in South Korea
 - [FAQ](https://sonamutown.com/faq/): Frequently asked questions
 
+## Korean Shorts
+- [King Sejong 세종대왕](https://sonamutown.com/shorts/king-sejong/): Korean Shorts page with phrase and romanization
+- [Cheonggyecheon 청계천](https://sonamutown.com/shorts/cheonggyecheon/): Korean Shorts page with phrase and romanization
+- [Seongsu-dong 성수동](https://sonamutown.com/shorts/seongsu-dong/): Korean Shorts page with phrase and romanization
+- [Myeongdong 명동](https://sonamutown.com/shorts/myeongdong/): Korean Shorts page with phrase and romanization
+- [Starfield Library 스타필드 별마당도서관](https://sonamutown.com/shorts/starfield-library/): Korean Shorts page with phrase and romanization
+- [Hongdae Street 홍대거리](https://sonamutown.com/shorts/hongdae/): Korean Shorts page with phrase and romanization
+
 ## About
 - Languages: English and Korean
 - Contact: sonamu@sonamutown.com
