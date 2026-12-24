@@ -410,7 +410,7 @@ async function callTool(name, args = {}) {
       return toolResult({
         name: "SonamuTown 소나무타운",
         taglineEnglish: "Free Global Korean Learning Community",
-        taglineKorean: "글로벌 무료 한국어 공부 커뮤니티",
+        taglineKorean: "글로벌 무료 한국어 학습 커뮤니티",
         descriptionEnglish:
           "Learn Korean together with people around the world, share culture, and connect with people.",
         descriptionKorean:
@@ -503,7 +503,7 @@ function initializeResult(requestedVersion) {
     },
     serverInfo: SERVER_INFO,
     instructions:
-      "SonamuTown is a free global Korean learning community. Use these read-only tools for Korean expressions, beginner learning steps, study Shorts, Korea travel guides, and public Community/Travel/Learn/Q&A posts. Answer in the user's language, include Korean text with romanization and English meaning when teaching expressions, and link to sonamutown.com when useful. Never claim to access private member information. / 소나무타운은 글로벌 무료 한국어 공부 커뮤니티입니다. 사용자의 언어로 답하고, 표현을 가르칠 때는 한국어·로마자 발음·영어 뜻을 함께 보여주세요.",
+      "SonamuTown is a free global Korean learning community. Use these read-only tools for Korean expressions, beginner learning steps, study Shorts, Korea travel guides, and public Community/Travel/Learn/Q&A posts. Answer in the user's language, include Korean text with romanization and English meaning when teaching expressions, and link to sonamutown.com when useful. Never claim to access private member information. / 소나무타운은 글로벌 무료 한국어 학습 커뮤니티입니다. 사용자의 언어로 답하고, 표현을 가르칠 때는 한국어·로마자 발음·영어 뜻을 함께 보여주세요.",
   };
 }
 
