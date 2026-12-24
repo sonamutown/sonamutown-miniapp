@@ -1,0 +1,18 @@
+# SonamuTown 소나무타운
+
+> Free Global Korean Learning Community — 글로벌 무료 한국어 학습 커뮤니티. A free community to learn Korean together, with English/Korean (EN/KO) pages, essential expressions with audio, travel guides, and community boards.
+
+## Key pages
+- [Home](https://sonamutown.com/): SonamuTown main page (English default)
+- [한국어 홈](https://sonamutown.com/ko/): Korean home page
+- [Learn Hangul](https://sonamutown.com/learn/hangul/): Korean alphabet — 14 basic consonants, 10 basic vowels, syllable blocks, first words
+- [Korean Greetings](https://sonamutown.com/learn/greetings/): 9 essential Korean expressions with romanization
+- [Travel Phrases](https://sonamutown.com/travel/seoul/): Korean phrases for traveling in South Korea
+- [FAQ](https://sonamutown.com/faq/): Frequently asked questions
+
+## About
+- Languages: English and Korean
+- Contact: sonamu@sonamutown.com
+- YouTube: https://www.youtube.com/@sonamutown
+- Instagram: https://www.instagram.com/sonamutown
+- MCP server (read-only, no auth): https://sonamutown.com/mcp
