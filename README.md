@@ -8,6 +8,14 @@
 - `sw.js` : 기본 오프라인 캐시
 - `icon.svg` : 앱 아이콘
 
+## SonamuTown MCP 서버
+
+- 주소: `https://sonamutown.com/mcp`
+- 방식: Streamable HTTP, 인증 없음, 읽기 전용
+- 도구: 소나무타운 소개, 오늘의 한국어, 필수 표현 9개, 학습 단계, 한국어 쇼츠 검색, 한국 여행 가이드, 공개 게시글 검색
+- 구현: `functions/mcp.js` (Cloudflare Pages Function)
+- 회원 이메일·프로필 같은 비공개 정보는 반환하지 않으며 글쓰기 도구도 없습니다.
+
 ## 로컬 테스트
 `index.html`을 브라우저에서 열어 화면을 확인할 수 있습니다. PWA 설치 및 서비스 워커는 HTTPS 배포 환경에서 테스트하세요.
 
