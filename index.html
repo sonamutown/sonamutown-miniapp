@@ -47,8 +47,8 @@
     .learn-cta-wrap{display:grid;gap:12px;margin:0 16px 16px}
     .learn-cta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-height:92px;padding:16px;border:0;border-radius:22px;background:var(--green);color:#fff;text-decoration:none;text-align:center;font-size:24px;font-weight:800;line-height:1.2;box-shadow:0 8px 20px rgba(23,75,54,.18)}
     .learn-cta small{font-size:18px;font-weight:600;color:#e5f3eb}
-    body.ko .learn-cta .cta-en{display:none}
-    body.ko .learn-cta small{font-size:24px;font-weight:800;color:#fff}
+    body.ko .learn-cta .cta-en{display:block}
+    body.ko .learn-cta small[lang="ko"]{display:block;font-size:18px;font-weight:600;color:#e5f3eb}
 </style>
 </head>
 <body>
@@ -200,7 +200,7 @@ function koText(t){const k=t.trim();if(KO[k])return t.replace(k,KO[k]);
  if(k.startsWith('(logged in as '))return k.replace('(logged in as ','(로그인: ');
  if(k.includes(' · joined ')||k.endsWith(' · Admin')){let v=k.replace(' · joined ',' · 가입일 ').replace(/ · Admin$/,' · 관리자').replace(' · Female',' · 여성').replace(' · Male',' · 남성').replace(' · Instagram @',' · 인스타그램 @');Object.keys(KO).forEach(en=>{if(v.includes(' · '+en+' ·'))v=v.replace(' · '+en+' ·',' · '+KO[en]+' ·');if(v.endsWith(' · '+en))v=v.slice(0,-en.length)+KO[en];});return v;}
  return null;}
-function translateNode(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return(!p||['SCRIPT','STYLE','TEXTAREA'].includes(p.tagName))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
+function translateNode(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return(!p||['SCRIPT','STYLE','TEXTAREA'].includes(p.tagName)||p.closest('.learn-cta'))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
  nodes.forEach(n=>{if(lang==='KO'){if(!origText.has(n))origText.set(n,n.nodeValue);const v=koText(origText.get(n));if(v&&n.nodeValue!==v)n.nodeValue=v;}
  else if(origText.has(n)&&n.nodeValue!==origText.get(n))n.nodeValue=origText.get(n);});
