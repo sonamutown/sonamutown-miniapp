@@ -43,6 +43,7 @@ SonamuTown (소나무타운, "Pine Tree Town") is a free, open community where l
 - [Starfield Library 스타필드 별마당도서관](https://sonamutown.com/shorts/starfield-library/): Korean Shorts page with phrase and romanization
 - [Hongdae Street 홍대거리](https://sonamutown.com/shorts/hongdae/): Korean Shorts page with phrase and romanization
 - [Bibimbap 비빔밥](https://sonamutown.com/shorts/bibimbap/): Korean Shorts page with phrase and romanization
+- [Myeongdong Cathedral 명동성당](https://sonamutown.com/shorts/myeongdong-cathedral/): Korean Shorts page with phrase and romanization
 
 ## Policies & Guidelines
 
