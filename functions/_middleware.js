@@ -7,6 +7,7 @@ const PROTECTED_PATHS = new Set([
   '/admin-invest',
   '/admin-invest/',
   '/sonamutown-business-plan-v2.pptx',
+  '/sonamutown-prestartup-2027.pptx',
   '/sonamutown-business-plan.pdf',
   '/sonamutown-business-plan.pptx',
   '/sonamutown-india-university-proposal.pdf',
