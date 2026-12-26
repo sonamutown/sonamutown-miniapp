@@ -370,6 +370,7 @@ async function searchPublicPosts(args) {
   if (board === "travel") params.set("category", "eq.country-Travel");
   if (board === "learn") params.set("category", "like.learn*");
   if (board === "qa") params.set("category", "like.*-qa");
+  if (board === "all") params.set("category", "not.like.comment-*");
 
   const response = await fetch(`${SUPABASE_URL}/rest/v1/posts?${params}`, {
     headers: {
