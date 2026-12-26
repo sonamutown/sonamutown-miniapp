@@ -1,8 +1,3 @@
 name = "sonamutown-miniapp"
 compatibility_date = "2026-12-21"
 pages_build_output_dir = "."
-
-[[send_email]]
-name = "SIGNUP_EMAIL"
-destination_address = "sonamu@muse.ai"
-allowed_sender_addresses = ["sonamu@sonamutown.com"]
