@@ -12,6 +12,8 @@ const PROTECTED_PATHS = new Set([
   '/admin-spanish-textbook/',
   '/admin-arabic-textbook',
   '/admin-arabic-textbook/',
+  '/admin-russian-textbook',
+  '/admin-russian-textbook/',
   '/sonamutown-business-plan-v2.pptx',
   '/sonamutown-prestartup-2027.pptx',
   '/sonamutown-business-plan.pdf',
