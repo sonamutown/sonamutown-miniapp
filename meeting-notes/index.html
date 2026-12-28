@@ -41,7 +41,7 @@ td{font-size:17px}td.no{white-space:nowrap;font-size:17px;font-weight:400;color:
 <p id="selfSearchEmpty">No matching records / 검색 결과가 없습니다</p>
 <section class="card form" id="selfFormCard"><h2 style="margin-top:0">Add Meeting Notes<br>회의록 직접 등록</h2><p id="selfAuth">Checking login / 로그인 확인 중</p>
 <label>Year · Month · Day / 년도 · 월 · 일 선택</label><div class="ym-row" style="margin:4px 0 0"><select id="sfYear" aria-label="Year / 년도 선택"></select><select id="sfMonth" aria-label="Month / 월 선택"></select><select id="sfDay" aria-label="Day / 일 선택"></select></div>
-<label>Meeting Topic / 회의 주제 *<input id="sfTopic" type="text" placeholder="Meeting topic / 회의 주제를 적어 주세요"></label>
+<label>Meeting Topic / 회의 주제 *<input id="sfTopic" type="text" maxlength="200" placeholder="Meeting topic / 회의 주제를 적어 주세요"></label>
 <label>Meeting Content / 회의 내용 *<textarea id="sfContent" rows="8" placeholder="Meeting content (line breaks OK) / 회의 내용을 적어 주세요 (줄바꿈 가능)"></textarea></label>
 <label>Attach Text File / 텍스트 파일 첨부<input id="sfFile" type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv"></label><p id="sfFileInfo" style="color:#68766e;font-weight:700"></p><button id="sfSubmit" type="button">Register / 등록하기</button><button id="cancelEdit" type="button" style="display:none;background:#68766e">Cancel edit / 수정 취소</button><p id="selfStatus" aria-live="polite"></p></section>
 <h2>Meeting Notes<br>회의록 목록</h2>
@@ -64,7 +64,7 @@ function sortRows(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('
 function fmtDate(v){var m=String(v||'').match(/(\d{4})[-./](\d{1,2})(?:[-./](\d{1,2}))?/);return m?m[1]+'-'+('0'+m[2]).slice(-2)+(m[3]?'-'+('0'+m[3]).slice(-2):''):(v||'');}
 function addRow(c,no){c.topic=c.topic||c.memo||c.habit||'';delete c.habit;delete c.memo;c.content=c.content||'';c.attachment=c.attachment||null;c.date=fmtDate(c.date);var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(c.date)+'</td><td class="left">'+esc(c.topic)+'</td><td class="left">'+esc(c.content)+(c.attachment?'<div style="margin-top:8px"><strong>📎 '+esc(c.attachment.name)+'</strong><div style="white-space:pre-line;max-height:240px;overflow:auto;background:#f6f8f6;border:1px solid #dce8df;border-radius:10px;padding:8px;margin:6px 0">'+esc(c.attachment.text)+'</div><button type="button" class="rowDownload">다운로드</button></div>':'')+'</td><td><button type="button" class="rowEdit">수정</button> <button type="button" class="rowDel">삭제</button></td>';tr.dataset.id=no||'';tr.dataset.date=c.date||'';tr.dataset.json=JSON.stringify(c);tbody.appendChild(tr);sortRows();}
 function fillFilterYears(){var minY=new Date().getFullYear()-10;Array.prototype.forEach.call(tbody.querySelectorAll('tr'),function(r){if(r.dataset.date){var y=Number(r.dataset.date.slice(0,4));if(y&&y<minY)minY=y;}});var cur=filterYear.value;filterYear.innerHTML='<option value="">All years / 년도 전체</option>';for(var y=2060;y>=minY;y--){var o=document.createElement('option');o.value=String(y);o.textContent=y+'년';filterYear.appendChild(o);}filterYear.value=cur;}
-async function load(){var r=await sb.from('posts').select('*').eq('category','meetingnotes-qa').order('created_at',{ascending:false}).limit(500);if(r.error){status.textContent=r.error.message;return;}var items=[];(r.data||[]).forEach(function(post){try{items.push({record:JSON.parse(post.body),id:post.id,created:post.created_at||''});}catch(e){}});items.sort(function(a,b){var da=a.record.date||'',db=b.record.date||'';if(da!==db)return db<da?-1:1;if(a.created!==b.created)return b.created<a.created?-1:1;return (Number(b.id)||0)-(Number(a.id)||0);});items.forEach(function(item){addRow(item.record,item.id);});fillFilterYears();run();}
+async function load(){var r=await sb.from('posts').select('*').eq('category','meetingnotes-qa').order('created_at',{ascending:true}).limit(5000);if(r.error){status.textContent=r.error.message;return;}var mains=[],chunks={};(r.data||[]).forEach(function(post){try{var rec=JSON.parse(post.body);if(rec.chunkOf!=null){(chunks[rec.chunkOf]=chunks[rec.chunkOf]||[]).push(rec);}else mains.push({record:rec,id:post.id,created:post.created_at||''});}catch(e){}});mains.forEach(function(item){var cs=(chunks[item.id]||[]).sort(function(a,b){return a.part-b.part;});if(cs.length){try{var payload=JSON.parse(cs.map(function(c){return c.text;}).join(''));item.record.content=payload.content||'';if(item.record.attachment)item.record.attachment.text=payload.attachmentText||'';}catch(e){}}});mains.sort(function(a,b){var da=a.record.date||'',db=b.record.date||'';if(da!==db)return db<da?-1:1;if(a.created!==b.created)return b.created<a.created?-1:1;return (Number(b.id)||0)-(Number(a.id)||0);});mains.forEach(function(item){addRow(item.record,item.id);});fillFilterYears();run();}
 async function checkAuth(){var r=await sb.auth.getSession();me=r.data.session?r.data.session.user:null;if(me){var pr=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=pr.data;auth.textContent='Logged in / 로그인됨: '+((profile&&profile.nickname)||me.email);}else{auth.innerHTML='Log in to register / 등록하려면 <a href="/#login">로그인</a>하세요';}}
 
 var editId=null,cancelBtn=document.getElementById('cancelEdit'),editAttachment=null;
@@ -74,7 +74,7 @@ tbody.addEventListener('click',async function(e){
  var tr=e.target.closest('tr');if(!tr)return;
  if(e.target.classList.contains('rowDownload')){var dd=JSON.parse(tr.dataset.json||'{}');if(dd.attachment){var blob=new Blob([dd.attachment.text||''],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=dd.attachment.name||'meeting.txt';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);}}
  if(e.target.classList.contains('rowEdit')){var d=JSON.parse(tr.dataset.json||'{}');setYMD(fmtDate(d.date||''));document.getElementById('sfTopic').value=d.topic||d.memo||d.habit||'';document.getElementById('sfContent').value=d.content||'';editId=tr.dataset.id;editAttachment=d.attachment||null;document.getElementById('sfFileInfo').textContent=editAttachment?('Attached / 첨부됨: '+editAttachment.name+' (새 파일 선택 시 교체)'):'';btn.textContent='Save edit / 수정 저장';cancelBtn.style.display='';status.textContent='Editing / 수정 중입니다';window.scrollTo({top:0,behavior:'smooth'});}
- if(e.target.classList.contains('rowDel')){if(!confirm('Delete this record? / 이 글을 삭제할까요?'))return;var r=await sb.from('posts').delete().eq('id',tr.dataset.id).select();if(r.error){status.textContent=r.error.message;return;}if(!r.data||!r.data.length){status.textContent='Delete blocked by policy / 삭제 권한 정책에 막혔습니다';return;}tr.remove();run();status.textContent='Deleted / 삭제됐습니다';}
+ if(e.target.classList.contains('rowDel')){if(!confirm('Delete this record? / 이 글을 삭제할까요?'))return;await sb.from('posts').delete().eq('category','meetingnotes-qa').eq('nickname','chunk:'+tr.dataset.id);var r=await sb.from('posts').delete().eq('id',tr.dataset.id).select();if(r.error){status.textContent=r.error.message;return;}if(!r.data||!r.data.length){status.textContent='Delete blocked by policy / 삭제 권한 정책에 막혔습니다';return;}tr.remove();run();status.textContent='Deleted / 삭제됐습니다';}
 });
 btn.addEventListener('click',async function(){
  var topic=document.getElementById('sfTopic').value.trim();var content=document.getElementById('sfContent').value.replace(/\r\n?/g,'\n').trim();if(!topic){status.textContent='Enter meeting topic / 회의 주제를 입력하세요';return;}if(!content&&!document.getElementById('sfFile').files[0]&&!editAttachment){status.textContent='Enter meeting content or attach a file / 회의 내용을 입력하거나 파일을 첨부하세요';return;}
@@ -84,11 +84,30 @@ btn.addEventListener('click',async function(){
  if(file){if(file.size>500000){status.textContent='File too large (max 500KB) / 파일이 큽니다 (최대 500KB)';return;}try{attachment={name:file.name,text:await file.text()};}catch(e){status.textContent='File read failed / 파일을 읽지 못했습니다';return;}}
  var record={date:document.getElementById('sfYear').value+'-'+document.getElementById('sfMonth').value+'-'+document.getElementById('sfDay').value,topic:topic,content:content,attachment:attachment};
  btn.disabled=true;status.textContent='Registering / 등록 중...';
+ var payload=JSON.stringify({content:content,attachmentText:attachment?attachment.text||'':''});
+ var mainRecord={date:record.date,topic:topic,content:content,attachment:attachment?{name:attachment.name}:null};
+ var chunked=JSON.stringify(mainRecord).length>1900||payload.length>1200;
+ if(chunked){mainRecord.content='';}else{mainRecord=record;}
+ function chunkRows(mainId){var rows=[],pos=0,part=0;while(pos<payload.length){var size=1500,text=payload.slice(pos,pos+size);while(JSON.stringify({chunkOf:mainId,part:part,text:text}).length>1900&&size>100){size=Math.floor(size/2);text=payload.slice(pos,pos+size);}rows.push({category:'meetingnotes-qa',video_url:null,image_url:null,author_id:me.id,nickname:'chunk:'+mainId,country:(profile&&profile.country)||'Global',body:JSON.stringify({chunkOf:mainId,part:part,text:text})});pos+=size;part++;}return rows;}
+ async function insertChunks(mainId){if(!chunked)return null;var rows=chunkRows(mainId);for(var i=0;i<rows.length;i+=100){var cr=await sb.from('posts').insert(rows.slice(i,i+100));if(cr.error)return cr.error;}return null;}
  var r;
- if(editId){r=await sb.from('posts').update({body:JSON.stringify(record)}).eq('id',editId).select();
-  if(r.error||!r.data||!r.data.length){var del=await sb.from('posts').delete().eq('id',editId).select();if(del.error||!del.data||!del.data.length){btn.disabled=false;status.textContent='Edit blocked by policy / 수정 권한 정책에 막혔습니다';return;}r=await sb.from('posts').insert({category:'meetingnotes-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(record)}).select().single();}
-  else r={data:r.data[0],error:null};
- }else r=await sb.from('posts').insert({category:'meetingnotes-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(record)}).select().single();
+ if(editId){
+  r=await sb.from('posts').update({body:JSON.stringify(mainRecord)}).eq('id',editId).select();
+  if(r.error||!r.data||!r.data.length){
+   await sb.from('posts').delete().eq('category','meetingnotes-qa').eq('nickname','chunk:'+editId);
+   var del=await sb.from('posts').delete().eq('id',editId).select();
+   if(del.error||!del.data||!del.data.length){btn.disabled=false;status.textContent='Edit blocked by policy / 수정 권한 정책에 막혔습니다';return;}
+   r=await sb.from('posts').insert({category:'meetingnotes-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(mainRecord)}).select().single();
+   if(!r.error){var ce1=await insertChunks(r.data.id);if(ce1)r={data:null,error:ce1};}
+  }else{
+   r={data:r.data[0],error:null};
+   await sb.from('posts').delete().eq('category','meetingnotes-qa').eq('nickname','chunk:'+editId);
+   var ce2=await insertChunks(editId);if(ce2)r={data:null,error:ce2};
+  }
+ }else{
+  r=await sb.from('posts').insert({category:'meetingnotes-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(mainRecord)}).select().single();
+  if(!r.error){var ce3=await insertChunks(r.data.id);if(ce3){await sb.from('posts').delete().eq('category','meetingnotes-qa').eq('nickname','chunk:'+r.data.id);await sb.from('posts').delete().eq('id',r.data.id);r={data:null,error:ce3};}}
+ }
  btn.disabled=false;
  if(r.error){status.textContent=r.error.message;return;}
  if(editId){var old=tbody.querySelector('tr[data-id="'+editId+'"]');if(old)old.remove();}addRow(record,r.data.id);fillFilterYears();run();status.textContent=editId?'Edited / 수정됐습니다':'Registered / 등록됐습니다';endEdit();
