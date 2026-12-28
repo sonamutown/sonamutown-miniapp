@@ -88,7 +88,7 @@ function cleanThreadsTitle(t){t=(t||'').replace(/\s*[|·-]\s*Threads.*$/i,'').re
 async function autofillFromThreads(){var u=threadsInput.value.trim();if(!u||u===lastThreadsUrl||!/threads\.(com|net)\//.test(u))return;lastThreadsUrl=u;status.textContent='Reading Threads link / 스레드 링크 확인 중...';
  try{var r=await fetch('/api/threads-meta?url='+encodeURIComponent(u));var d=await r.json();
   if(d&&d.ok){var titleEl=document.getElementById('bfTitle'),noteEl=document.getElementById('bfNote'),authorEl=document.getElementById('bfAuthor');
-   if(!titleEl.value.trim()&&d.title)titleEl.value=cleanThreadsTitle(d.title);
+   if(!titleEl.value.trim())titleEl.value=/Threads/.test(d.title||'')?cleanThreadsTitle(d.note||d.title):cleanThreadsTitle(d.title||d.note);
    if(!noteEl.value.trim()&&d.note)noteEl.value=d.note.slice(0,500);
    if(!authorEl.value.trim()&&d.author)authorEl.value=d.author;
    status.textContent='Auto-filled from Threads / 스레드에서 자동 입력됐습니다. 확인 후 등록하세요';return;}
