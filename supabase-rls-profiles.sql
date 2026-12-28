@@ -1,0 +1,3 @@
+-- profiles RLS: own or admin select/update, admin delete, is_admin change protection
+-- Applied 2026-12-28 via Supabase SQL Editor; anon profiles query returns [].
+-- See live pg_policies for authoritative definitions.
