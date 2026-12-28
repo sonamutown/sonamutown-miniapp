@@ -80,9 +80,23 @@ btn.addEventListener('click',async function(){
  btn.disabled=false;
  if(r.error){status.textContent=r.error.message;return;}
  addRow(book,r.data.id);run();status.textContent='Registered / 등록됐습니다';
- ['bfTitle','bfAuthor','bfPublisher','bfNote','bfLink','bfThreads'].forEach(function(id){document.getElementById(id).value='';});
+ ['bfTitle','bfAuthor','bfPublisher','bfNote','bfLink','bfThreads'].forEach(function(id){document.getElementById(id).value='';});lastThreadsUrl='';
  if(window.instgrm&&window.instgrm.Embeds)window.instgrm.Embeds.process();
 });
+var threadsInput=document.getElementById('bfThreads'),threadsTimer=null,lastThreadsUrl='';
+function cleanThreadsTitle(t){t=(t||'').replace(/\s*[|·-]\s*Threads.*$/i,'').replace(/\s+on Threads.*$/i,'').trim();var first=t.split(/[.!?\n]/)[0].trim();return (first.length>=4?first:t).slice(0,80);}
+async function autofillFromThreads(){var u=threadsInput.value.trim();if(!u||u===lastThreadsUrl||!/threads\.(com|net)\//.test(u))return;lastThreadsUrl=u;status.textContent='Reading Threads link / 스레드 링크 확인 중...';
+ try{var r=await fetch('/api/threads-meta?url='+encodeURIComponent(u));var d=await r.json();
+  if(d&&d.ok){var titleEl=document.getElementById('bfTitle'),noteEl=document.getElementById('bfNote'),authorEl=document.getElementById('bfAuthor');
+   if(!titleEl.value.trim()&&d.title)titleEl.value=cleanThreadsTitle(d.title);
+   if(!noteEl.value.trim()&&d.note)noteEl.value=d.note.slice(0,500);
+   if(!authorEl.value.trim()&&d.author)authorEl.value=d.author;
+   status.textContent='Auto-filled from Threads / 스레드에서 자동 입력됐습니다. 확인 후 등록하세요';return;}
+ }catch(e){}
+ var titleEl2=document.getElementById('bfTitle');if(!titleEl2.value.trim())titleEl2.value='스레드 추천';
+ status.textContent='Could not read Threads details / 스레드 내용을 읽지 못해 제목만 채웠습니다. 직접 수정하세요';}
+threadsInput.addEventListener('input',function(){clearTimeout(threadsTimer);threadsTimer=setTimeout(autofillFromThreads,700);});
+threadsInput.addEventListener('blur',autofillFromThreads);
 input.addEventListener('input',run);run();checkAuth();load();
 })();
 </script>
