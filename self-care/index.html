@@ -35,18 +35,17 @@ td.no{white-space:nowrap;font-weight:800;color:#174b36}td.left{text-align:left;v
 <header class="st-top"><a class="st-brand" href="/" aria-label="Home"><span class="st-tree">🌲</span><span class="st-title">SONAMUTOWN<span class="st-sub" style="display:block">KOREAN TO THE WORLD</span></span></a></header>
 <h1>Self Care<br>자기관리 리스트</h1>
 <p class="tag">Admin only · 관리자 전용 — Free Global Korean Learning Community · 글로벌 무료 한국어 학습 커뮤니티</p>
-<input class="search" id="selfSearch" type="search" placeholder="Search year-month, habit, memo / 년-월·항목·메모-비고 검색" aria-label="Search self care / 자기관리 검색">
+<input class="search" id="selfSearch" type="search" placeholder="Search year-month, memo / 년-월·메모-비고 검색" aria-label="Search self care / 자기관리 검색">
 <div class="ym-row"><select id="filterYear" aria-label="Filter year / 년도 선택"><option value="">All years / 년도 전체</option></select><select id="filterMonth" aria-label="Filter month / 월 선택"><option value="">All months / 월 전체</option></select></div>
 <p id="selfSearchCount" aria-live="polite"></p>
 <p id="selfSearchEmpty">No matching records / 검색 결과가 없습니다</p>
 <section class="card form" id="selfFormCard"><h2 style="margin-top:0">Add a Record<br>자기관리 직접 등록</h2><p id="selfAuth">Checking login / 로그인 확인 중</p>
 <label>Year · Month / 년도 · 월 선택</label><div class="ym-row" style="margin:4px 0 0"><select id="sfYear" aria-label="Year / 년도 선택"></select><select id="sfMonth" aria-label="Month / 월 선택"></select></div>
-<label>Habit · Item / 항목·습관 *<input id="sfHabit" placeholder="Exercise, Reading, Meditation / 운동, 독서, 명상"></label>
-<label>Memo / 메모-비고<textarea id="sfMemo" rows="3"></textarea></label>
+<label>Memo · Note / 메모-비고 *<textarea id="sfMemo" rows="3" placeholder="Memo / 메모를 적어 주세요"></textarea></label>
 <button id="sfSubmit" type="button">Register / 등록하기</button><button id="cancelEdit" type="button" style="display:none;background:#68766e">Cancel edit / 수정 취소</button><p id="selfStatus" aria-live="polite"></p></section>
 <h2>Self Care<br>자기관리 목록</h2>
-<div class="table-wrap"><table><colgroup><col style="width:96px"><col style="width:220px"><col style="width:410px"><col style="width:120px"></colgroup>
-<thead><tr><th>Year-Month<br>년-월</th><th>Habit · Item<br>항목·습관</th><th>Memo<br>메모-비고</th><th>Manage<br>관리</th></tr></thead>
+<div class="table-wrap"><table><colgroup><col style="width:96px"><col style="width:544px"><col style="width:120px"></colgroup>
+<thead><tr><th>Year-Month<br>년-월</th><th>Memo · Note<br>메모-비고</th><th>Manage<br>관리</th></tr></thead>
 <tbody id="selfRows"></tbody>
 </table></div>
 <nav class="st-menu" aria-label="Main"><div class="st-nav"><a href="/"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>Home</a><a href="/#learn"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>Learn</a><a href="/#world"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span>Travel</a><a href="/#community"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></span>Community</a><a href="/#login"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span>My Page</a></div></nav>
@@ -62,7 +61,7 @@ var filterYear=document.getElementById('filterYear'),filterMonth=document.getEle
 function run(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));var q=input.value.trim().toLowerCase(),shown=0,fy=filterYear.value,fm=filterMonth.value;rows.forEach(function(row){var d=row.dataset.date||'';var ok=(!q||row.textContent.toLowerCase().indexOf(q)>-1)&&(!fy||d.slice(0,4)===fy)&&(!fm||d.slice(5,7)===fm);row.style.display=ok?'':'none';if(ok)shown++;});count.textContent=(q||fy||fm)?('Results '+shown+' / 검색 결과 '+shown+'개'):('All '+rows.length+' / 전체 '+rows.length+'개');empty.style.display=shown?'none':'block';}
 function sortRows(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));rows.sort(function(a,b){var da=a.dataset.date||'',db=b.dataset.date||'';if(da!==db)return db<da?-1:1;return (Number(b.dataset.id)||0)-(Number(a.dataset.id)||0);});rows.forEach(function(row){tbody.appendChild(row);});}
 function fmtDate(v){var m=String(v||'').match(/(\d{4})[-./](\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2):(v||'');}
-function addRow(c,no){c.date=fmtDate(c.date);var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(c.date)+'</td><td class="left">'+esc(c.habit)+'</td><td class="left">'+esc(c.memo)+'</td><td><button type="button" class="rowEdit">수정</button> <button type="button" class="rowDel">삭제</button></td>';tr.dataset.id=no||'';tr.dataset.date=c.date||'';tr.dataset.json=JSON.stringify(c);tbody.appendChild(tr);sortRows();}
+function addRow(c,no){c.memo=c.memo||c.habit||'';delete c.habit;c.date=fmtDate(c.date);var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(c.date)+'</td><td class="left">'+esc(c.memo)+'</td><td><button type="button" class="rowEdit">수정</button> <button type="button" class="rowDel">삭제</button></td>';tr.dataset.id=no||'';tr.dataset.date=c.date||'';tr.dataset.json=JSON.stringify(c);tbody.appendChild(tr);sortRows();}
 function fillFilterYears(){var minY=new Date().getFullYear()-10;Array.prototype.forEach.call(tbody.querySelectorAll('tr'),function(r){if(r.dataset.date){var y=Number(r.dataset.date.slice(0,4));if(y&&y<minY)minY=y;}});var cur=filterYear.value;filterYear.innerHTML='<option value="">All years / 년도 전체</option>';for(var y=2060;y>=minY;y--){var o=document.createElement('option');o.value=String(y);o.textContent=y+'년';filterYear.appendChild(o);}filterYear.value=cur;}
 async function load(){var r=await sb.from('posts').select('*').eq('category','selfcare-qa').order('created_at',{ascending:false}).limit(500);if(r.error){status.textContent=r.error.message;return;}var items=[];(r.data||[]).forEach(function(post){try{items.push({record:JSON.parse(post.body),id:post.id,created:post.created_at||''});}catch(e){}});items.sort(function(a,b){var da=a.record.date||'',db=b.record.date||'';if(da!==db)return db<da?-1:1;if(a.created!==b.created)return b.created<a.created?-1:1;return (Number(b.id)||0)-(Number(a.id)||0);});items.forEach(function(item){addRow(item.record,item.id);});fillFilterYears();run();}
 async function checkAuth(){var r=await sb.auth.getSession();me=r.data.session?r.data.session.user:null;if(me){var pr=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=pr.data;auth.textContent='Logged in / 로그인됨: '+((profile&&profile.nickname)||me.email);}else{auth.innerHTML='Log in to register / 등록하려면 <a href="/#login">로그인</a>하세요';}}
@@ -72,14 +71,14 @@ function endEdit(){editId=null;btn.textContent='Register / 등록하기';cancelB
 cancelBtn.addEventListener('click',function(){endEdit();status.textContent='Edit cancelled / 수정을 취소했습니다';});
 tbody.addEventListener('click',async function(e){
  var tr=e.target.closest('tr');if(!tr)return;
- if(e.target.classList.contains('rowEdit')){var d=JSON.parse(tr.dataset.json||'{}');setYM(fmtDate(d.date||''));document.getElementById('sfHabit').value=d.habit||'';document.getElementById('sfMemo').value=d.memo||'';editId=tr.dataset.id;btn.textContent='Save edit / 수정 저장';cancelBtn.style.display='';status.textContent='Editing / 수정 중입니다';window.scrollTo({top:0,behavior:'smooth'});}
+ if(e.target.classList.contains('rowEdit')){var d=JSON.parse(tr.dataset.json||'{}');setYM(fmtDate(d.date||''));document.getElementById('sfMemo').value=d.memo||d.habit||'';editId=tr.dataset.id;btn.textContent='Save edit / 수정 저장';cancelBtn.style.display='';status.textContent='Editing / 수정 중입니다';window.scrollTo({top:0,behavior:'smooth'});}
  if(e.target.classList.contains('rowDel')){if(!confirm('Delete this record? / 이 글을 삭제할까요?'))return;var r=await sb.from('posts').delete().eq('id',tr.dataset.id).select();if(r.error){status.textContent=r.error.message;return;}if(!r.data||!r.data.length){status.textContent='Delete blocked by policy / 삭제 권한 정책에 막혔습니다';return;}tr.remove();run();status.textContent='Deleted / 삭제됐습니다';}
 });
 btn.addEventListener('click',async function(){
- var habit=document.getElementById('sfHabit').value.trim();if(!habit){status.textContent='Enter a habit / 항목을 입력하세요';return;}
+ var memo=document.getElementById('sfMemo').value.trim();if(!memo){status.textContent='Enter a memo / 메모-비고를 입력하세요';return;}
  if(!me){status.textContent='Log in first / 먼저 로그인하세요';return;}
  if(!profile||profile.is_admin!==true){status.textContent='Admin only / 관리자만 등록할 수 있습니다';return;}
- var record={date:document.getElementById('sfYear').value+'-'+document.getElementById('sfMonth').value,habit:habit,memo:document.getElementById('sfMemo').value.trim()};
+ var record={date:document.getElementById('sfYear').value+'-'+document.getElementById('sfMonth').value,memo:memo};
  btn.disabled=true;status.textContent='Registering / 등록 중...';
  var r;
  if(editId){r=await sb.from('posts').update({body:JSON.stringify(record)}).eq('id',editId).select();
@@ -89,7 +88,7 @@ btn.addEventListener('click',async function(){
  btn.disabled=false;
  if(r.error){status.textContent=r.error.message;return;}
  if(editId){var old=tbody.querySelector('tr[data-id="'+editId+'"]');if(old)old.remove();}addRow(record,r.data.id);fillFilterYears();run();status.textContent=editId?'Edited / 수정됐습니다':'Registered / 등록됐습니다';endEdit();
- ['sfHabit','sfMemo'].forEach(function(id){document.getElementById(id).value='';});setYM(new Date().toISOString().slice(0,7));
+ ['sfMemo'].forEach(function(id){document.getElementById(id).value='';});setYM(new Date().toISOString().slice(0,7));
 });
 (function(){var now=new Date(),sy=document.getElementById('sfYear'),sm=document.getElementById('sfMonth');for(var y=2060;y>=now.getFullYear()-10;y--){var o=document.createElement('option');o.value=String(y);o.textContent=y+'년';sy.appendChild(o);}for(var m=1;m<=12;m++){var mm=('0'+m).slice(-2),o2=document.createElement('option');o2.value=mm;o2.textContent=m+'월';sm.appendChild(o2);var o3=document.createElement('option');o3.value=mm;o3.textContent=m+'월';filterMonth.appendChild(o3);}window.setYM=function(v){var p=String(v||'').split('-');if(p[0])sy.value=p[0];if(p[1])sm.value=p[1];};setYM(now.toISOString().slice(0,7));fillFilterYears();})();
 filterYear.addEventListener('change',run);filterMonth.addEventListener('change',run);input.addEventListener('input',run);run();checkAuth();load();
