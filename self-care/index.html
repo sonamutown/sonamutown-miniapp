@@ -24,6 +24,7 @@ td.no{white-space:nowrap;font-weight:800;color:#174b36}
 .st-menu a span{display:flex;justify-content:center;margin-bottom:3px}.st-menu a svg{width:22px;height:22px}
 .search{width:100%;box-sizing:border-box;padding:14px 16px;font-size:17px;border:2px solid #b9d8c5;border-radius:16px;background:#fff;color:#203129}
 .search:focus{outline:3px solid #cde9d8;border-color:#1f8a57}
+.ym-row{display:flex;gap:8px;margin:10px 0 0}.ym-row select{flex:1;padding:12px;font:inherit;border:2px solid #b9d8c5;border-radius:14px;background:#fff;color:#203129;font-weight:700}
 #selfSearchCount{color:#68766e;margin:8px 2px 0;font-weight:700}
 #selfSearchEmpty{display:none;background:#fff;border:1px solid #dce8df;border-radius:16px;padding:16px;margin:16px 0;color:#68766e}
 .form label{display:block;font-weight:800;color:#174b36;margin:12px 0 4px}.form input,.form textarea,.form select{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px;background:#fff}.rowEdit,.rowDel{padding:6px 10px;border:1px solid #b9d8c5;border-radius:10px;background:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.rowDel{color:#b3261e}.form button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.form button:disabled{opacity:.55}#selfStatus{font-weight:700;color:#68766e}
@@ -35,10 +36,11 @@ td.no{white-space:nowrap;font-weight:800;color:#174b36}
 <h1>Self Care<br>자기관리 리스트</h1>
 <p class="tag">Admin only · 관리자 전용 — Free Global Korean Learning Community · 글로벌 무료 한국어 학습 커뮤니티</p>
 <input class="search" id="selfSearch" type="search" placeholder="Search year-month, habit, memo / 년-월·항목·메모-비고 검색" aria-label="Search self care / 자기관리 검색">
+<div class="ym-row"><select id="filterYear" aria-label="Filter year / 년도 선택"><option value="">All years / 년도 전체</option></select><select id="filterMonth" aria-label="Filter month / 월 선택"><option value="">All months / 월 전체</option></select></div>
 <p id="selfSearchCount" aria-live="polite"></p>
 <p id="selfSearchEmpty">No matching records / 검색 결과가 없습니다</p>
 <section class="card form" id="selfFormCard"><h2 style="margin-top:0">Add a Record<br>자기관리 직접 등록</h2><p id="selfAuth">Checking login / 로그인 확인 중</p>
-<label>Year-Month (YYYY-MM) / 년-월<input id="sfDate" type="month"></label>
+<label>Year · Month / 년도 · 월 선택</label><div class="ym-row" style="margin:4px 0 0"><select id="sfYear" aria-label="Year / 년도 선택"></select><select id="sfMonth" aria-label="Month / 월 선택"></select></div>
 <label>Habit · Item / 항목·습관 *<input id="sfHabit" placeholder="Exercise, Reading, Meditation / 운동, 독서, 명상"></label>
 <label>Done / 완료 여부<select id="sfDone"><option value="완료">Done / 완료</option><option value="미완료">Not yet / 미완료</option></select></label>
 <label>Memo / 메모-비고<textarea id="sfMemo" rows="3"></textarea></label>
@@ -57,11 +59,13 @@ var input=document.getElementById('selfSearch'),count=document.getElementById('s
 var status=document.getElementById('selfStatus'),auth=document.getElementById('selfAuth'),btn=document.getElementById('sfSubmit');
 var me=null,profile=null;
 function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
-function run(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));var q=input.value.trim().toLowerCase(),shown=0;rows.forEach(function(row){var ok=!q||row.textContent.toLowerCase().indexOf(q)>-1;row.style.display=ok?'':'none';if(ok)shown++;});count.textContent=q?('Results '+shown+' / 검색 결과 '+shown+'개'):('All '+rows.length+' / 전체 '+rows.length+'개');empty.style.display=shown?'none':'block';}
+var filterYear=document.getElementById('filterYear'),filterMonth=document.getElementById('filterMonth');
+function run(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));var q=input.value.trim().toLowerCase(),shown=0,fy=filterYear.value,fm=filterMonth.value;rows.forEach(function(row){var d=row.dataset.date||'';var ok=(!q||row.textContent.toLowerCase().indexOf(q)>-1)&&(!fy||d.slice(0,4)===fy)&&(!fm||d.slice(5,7)===fm);row.style.display=ok?'':'none';if(ok)shown++;});count.textContent=(q||fy||fm)?('Results '+shown+' / 검색 결과 '+shown+'개'):('All '+rows.length+' / 전체 '+rows.length+'개');empty.style.display=shown?'none':'block';}
 function sortRows(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));rows.sort(function(a,b){var da=a.dataset.date||'',db=b.dataset.date||'';if(da!==db)return db<da?-1:1;return (Number(b.dataset.id)||0)-(Number(a.dataset.id)||0);});rows.forEach(function(row){tbody.appendChild(row);});}
 function fmtDate(v){var m=String(v||'').match(/(\d{4})[-./](\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2):(v||'');}
 function addRow(c,no){c.date=fmtDate(c.date);var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(c.date)+'</td><td>'+esc(no||'')+'</td><td>'+esc(c.habit)+'</td><td>'+esc(c.done)+'</td><td>'+esc(c.memo)+'</td><td><button type="button" class="rowEdit">수정</button> <button type="button" class="rowDel">삭제</button></td>';tr.dataset.id=no||'';tr.dataset.date=c.date||'';tr.dataset.json=JSON.stringify(c);tbody.appendChild(tr);sortRows();}
-async function load(){var r=await sb.from('posts').select('*').eq('category','selfcare-qa').order('created_at',{ascending:false}).limit(500);if(r.error){status.textContent=r.error.message;return;}var items=[];(r.data||[]).forEach(function(post){try{items.push({record:JSON.parse(post.body),id:post.id,created:post.created_at||''});}catch(e){}});items.sort(function(a,b){var da=a.record.date||'',db=b.record.date||'';if(da!==db)return db<da?-1:1;if(a.created!==b.created)return b.created<a.created?-1:1;return (Number(b.id)||0)-(Number(a.id)||0);});items.forEach(function(item){addRow(item.record,item.id);});run();}
+function fillFilterYears(){var years={};Array.prototype.forEach.call(tbody.querySelectorAll('tr'),function(r){if(r.dataset.date)years[r.dataset.date.slice(0,4)]=1;});var cur=filterYear.value;filterYear.innerHTML='<option value="">All years / 년도 전체</option>';Object.keys(years).sort().reverse().forEach(function(y){var o=document.createElement('option');o.value=y;o.textContent=y+'년';filterYear.appendChild(o);});filterYear.value=cur;}
+async function load(){var r=await sb.from('posts').select('*').eq('category','selfcare-qa').order('created_at',{ascending:false}).limit(500);if(r.error){status.textContent=r.error.message;return;}var items=[];(r.data||[]).forEach(function(post){try{items.push({record:JSON.parse(post.body),id:post.id,created:post.created_at||''});}catch(e){}});items.sort(function(a,b){var da=a.record.date||'',db=b.record.date||'';if(da!==db)return db<da?-1:1;if(a.created!==b.created)return b.created<a.created?-1:1;return (Number(b.id)||0)-(Number(a.id)||0);});items.forEach(function(item){addRow(item.record,item.id);});fillFilterYears();run();}
 async function checkAuth(){var r=await sb.auth.getSession();me=r.data.session?r.data.session.user:null;if(me){var pr=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=pr.data;auth.textContent='Logged in / 로그인됨: '+((profile&&profile.nickname)||me.email);}else{auth.innerHTML='Log in to register / 등록하려면 <a href="/#login">로그인</a>하세요';}}
 
 var editId=null,cancelBtn=document.getElementById('cancelEdit');
@@ -69,14 +73,14 @@ function endEdit(){editId=null;btn.textContent='Register / 등록하기';cancelB
 cancelBtn.addEventListener('click',function(){endEdit();status.textContent='Edit cancelled / 수정을 취소했습니다';});
 tbody.addEventListener('click',async function(e){
  var tr=e.target.closest('tr');if(!tr)return;
- if(e.target.classList.contains('rowEdit')){var d=JSON.parse(tr.dataset.json||'{}');document.getElementById('sfDate').value=fmtDate(d.date||'');document.getElementById('sfHabit').value=d.habit||'';document.getElementById('sfDone').value=d.done||'';document.getElementById('sfMemo').value=d.memo||'';editId=tr.dataset.id;btn.textContent='Save edit / 수정 저장';cancelBtn.style.display='';status.textContent='Editing / 수정 중입니다';window.scrollTo({top:0,behavior:'smooth'});}
+ if(e.target.classList.contains('rowEdit')){var d=JSON.parse(tr.dataset.json||'{}');setYM(fmtDate(d.date||''));document.getElementById('sfHabit').value=d.habit||'';document.getElementById('sfDone').value=d.done||'';document.getElementById('sfMemo').value=d.memo||'';editId=tr.dataset.id;btn.textContent='Save edit / 수정 저장';cancelBtn.style.display='';status.textContent='Editing / 수정 중입니다';window.scrollTo({top:0,behavior:'smooth'});}
  if(e.target.classList.contains('rowDel')){if(!confirm('Delete this record? / 이 글을 삭제할까요?'))return;var r=await sb.from('posts').delete().eq('id',tr.dataset.id).select();if(r.error){status.textContent=r.error.message;return;}if(!r.data||!r.data.length){status.textContent='Delete blocked by policy / 삭제 권한 정책에 막혔습니다';return;}tr.remove();run();status.textContent='Deleted / 삭제됐습니다';}
 });
 btn.addEventListener('click',async function(){
  var habit=document.getElementById('sfHabit').value.trim();if(!habit){status.textContent='Enter a habit / 항목을 입력하세요';return;}
  if(!me){status.textContent='Log in first / 먼저 로그인하세요';return;}
  if(!profile||profile.is_admin!==true){status.textContent='Admin only / 관리자만 등록할 수 있습니다';return;}
- var record={date:document.getElementById('sfDate').value,habit:habit,done:document.getElementById('sfDone').value,memo:document.getElementById('sfMemo').value.trim()};
+ var record={date:document.getElementById('sfYear').value+'-'+document.getElementById('sfMonth').value,habit:habit,done:document.getElementById('sfDone').value,memo:document.getElementById('sfMemo').value.trim()};
  btn.disabled=true;status.textContent='Registering / 등록 중...';
  var r;
  if(editId){r=await sb.from('posts').update({body:JSON.stringify(record)}).eq('id',editId).select();
@@ -85,10 +89,11 @@ btn.addEventListener('click',async function(){
  }else r=await sb.from('posts').insert({category:'selfcare-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(record)}).select().single();
  btn.disabled=false;
  if(r.error){status.textContent=r.error.message;return;}
- if(editId){var old=tbody.querySelector('tr[data-id="'+editId+'"]');if(old)old.remove();}addRow(record,r.data.id);run();status.textContent=editId?'Edited / 수정됐습니다':'Registered / 등록됐습니다';endEdit();
- ['sfDate','sfHabit','sfMemo'].forEach(function(id){document.getElementById(id).value='';});
+ if(editId){var old=tbody.querySelector('tr[data-id="'+editId+'"]');if(old)old.remove();}addRow(record,r.data.id);fillFilterYears();run();status.textContent=editId?'Edited / 수정됐습니다':'Registered / 등록됐습니다';endEdit();
+ ['sfHabit','sfMemo'].forEach(function(id){document.getElementById(id).value='';});setYM(new Date().toISOString().slice(0,7));
 });
-document.getElementById('sfDate').value=new Date().toISOString().slice(0,7);input.addEventListener('input',run);run();checkAuth();load();
+(function(){var now=new Date(),sy=document.getElementById('sfYear'),sm=document.getElementById('sfMonth');for(var y=now.getFullYear()+1;y>=now.getFullYear()-10;y--){var o=document.createElement('option');o.value=String(y);o.textContent=y+'년';sy.appendChild(o);}for(var m=1;m<=12;m++){var mm=('0'+m).slice(-2),o2=document.createElement('option');o2.value=mm;o2.textContent=m+'월';sm.appendChild(o2);var o3=document.createElement('option');o3.value=mm;o3.textContent=m+'월';filterMonth.appendChild(o3);}window.setYM=function(v){var p=String(v||'').split('-');if(p[0])sy.value=p[0];if(p[1])sm.value=p[1];};setYM(now.toISOString().slice(0,7));})();
+filterYear.addEventListener('change',run);filterMonth.addEventListener('change',run);input.addEventListener('input',run);run();checkAuth();load();
 })();
 </script>
 </body>
