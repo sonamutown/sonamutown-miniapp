@@ -6,6 +6,8 @@ const PROTECTED_PATHS = new Set([
   '/admin-check/',
   '/admin-invest',
   '/admin-invest/',
+  '/admin-books',
+  '/admin-books/',
   '/admin-english-textbook',
   '/admin-english-textbook/',
   '/admin-spanish-textbook',
