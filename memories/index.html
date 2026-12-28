@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memories | SonamuTown 소나무타운 추억리스트</title>
+<meta name="description" content="SonamuTown private memories list. 소나무타운 비공개 추억리스트.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:760px;margin:0 auto;padding:0 20px calc(96px + env(safe-area-inset-bottom));line-height:1.7;color:#203129;background:#fbfaf6}
+a{color:#1f8a57;font-weight:700}h1{color:#174b36;font-size:32px;line-height:1.25;margin:24px 0 8px}h2{color:#174b36;margin:30px 0 10px}
+.tag{color:#68766e;margin:0 0 18px}
+.st-top{display:flex;align-items:center;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 20px 18px;background:#fff;border-bottom:1px solid #dce8df;box-shadow:0 4px 18px rgba(23,75,54,.06);box-sizing:border-box;margin:0 -20px 8px}
+.st-brand{display:flex;gap:10px;align-items:center;color:#174b36;font-weight:800;text-decoration:none}
+.st-tree{width:38px;height:38px;border-radius:13px;background:#e5f3eb;display:grid;place-items:center;font-size:23px}
+.st-title{font-size:16px;line-height:1.15}.st-sub{font-size:13px;color:#718278;font-weight:600;letter-spacing:1px;text-align:center}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;min-width:760px;border-collapse:collapse;background:#fff;table-layout:fixed}td,th{border:1px solid #dce8df;padding:4px 6px;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;line-height:1.15}th{background:#eaf3ed;color:#174b36;white-space:nowrap}
+td{font-size:17px}td.no{white-space:nowrap;font-size:17px;font-weight:400;color:#203129}td.left{text-align:left;vertical-align:middle;font-size:17px;white-space:pre-line}
+.card{background:#fff;border:1px solid #dce8df;border-radius:20px;padding:18px 20px;margin:16px 0;box-shadow:0 8px 24px rgba(23,75,54,.06)}
+.st-menu{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid #e3e9e4;display:flex;justify-content:center;z-index:30;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.st-menu .st-nav{width:min(760px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.st-menu a{display:block;text-align:center;color:#748078;border-radius:12px;padding:7px 1px;font-size:13px;line-height:1.15;font-weight:700;text-decoration:none;white-space:nowrap}
+.st-menu a span{display:flex;justify-content:center;margin-bottom:3px}.st-menu a svg{width:22px;height:22px}
+.search{width:100%;box-sizing:border-box;padding:14px 16px;font-size:17px;border:2px solid #b9d8c5;border-radius:16px;background:#fff;color:#203129}
+.search:focus{outline:3px solid #cde9d8;border-color:#1f8a57}
+.ym-row{display:flex;gap:8px;margin:10px 0 0}.ym-row select{flex:1;padding:12px;font:inherit;border:2px solid #b9d8c5;border-radius:14px;background:#fff;color:#203129;font-weight:700}
+#selfSearchCount{color:#68766e;margin:8px 2px 0;font-weight:700}
+#selfSearchEmpty{display:none;background:#fff;border:1px solid #dce8df;border-radius:16px;padding:16px;margin:16px 0;color:#68766e}
+.form label{display:block;font-weight:800;color:#174b36;margin:12px 0 4px}.form input,.form textarea,.form select{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px;background:#fff}.rowEdit,.rowDel{padding:6px 10px;border:1px solid #b9d8c5;border-radius:10px;background:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.rowDel{color:#b3261e}.form button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.form button:disabled{opacity:.55}#selfStatus{font-weight:700;color:#68766e}
+@media(max-width:560px){td,th{padding:3px 5px;font-size:14px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<header class="st-top"><a class="st-brand" href="/" aria-label="Home"><span class="st-tree">🌲</span><span class="st-title">SONAMUTOWN<span class="st-sub" style="display:block">KOREAN TO THE WORLD</span></span></a></header>
+<h1>Memories<br>추억리스트</h1>
+<p class="tag">Admin only · 관리자 전용 — Free Global Korean Learning Community · 글로벌 무료 한국어 학습 커뮤니티</p>
+<p style="margin:0 0 18px"><a href="https://drive.google.com/drive/folders/1IbrDZvufmS0YGXcwqi7MedlwYgJtkY-3" target="_blank" rel="noopener">추억리스트 드라이브 · Memories Drive</a></p>
+<input class="search" id="selfSearch" type="search" placeholder="Search year-month, memo / 년-월·메모-비고 검색" aria-label="Search memories / 추억리스트 검색">
+<div class="ym-row"><select id="filterYear" aria-label="Filter year / 년도 선택"><option value="">All years / 년도 전체</option></select><select id="filterMonth" aria-label="Filter month / 월 선택"><option value="">All months / 월 전체</option></select></div>
+<p id="selfSearchCount" aria-live="polite"></p>
+<p id="selfSearchEmpty">No matching records / 검색 결과가 없습니다</p>
+<section class="card form" id="selfFormCard"><h2 style="margin-top:0">Add a Record<br>추억리스트 직접 등록</h2><p id="selfAuth">Checking login / 로그인 확인 중</p>
+<label>Year · Month / 년도 · 월 선택</label><div class="ym-row" style="margin:4px 0 0"><select id="sfYear" aria-label="Year / 년도 선택"></select><select id="sfMonth" aria-label="Month / 월 선택"></select></div>
+<label>Memo · Note / 메모-비고 *<textarea id="sfMemo" rows="3" placeholder="Memo (line breaks OK) / 메모를 적어 주세요 (줄바꿈 가능)"></textarea></label>
+<button id="sfSubmit" type="button">Register / 등록하기</button><button id="cancelEdit" type="button" style="display:none;background:#68766e">Cancel edit / 수정 취소</button><p id="selfStatus" aria-live="polite"></p></section>
+<h2>Memories<br>추억리스트 목록</h2>
+<div class="table-wrap"><table><colgroup><col style="width:96px"><col style="width:544px"><col style="width:120px"></colgroup>
+<thead><tr><th>Year-Month<br>년-월</th><th>Memo · Note<br>메모-비고</th><th>Manage<br>관리</th></tr></thead>
+<tbody id="selfRows"></tbody>
+</table></div>
+<nav class="st-menu" aria-label="Main"><div class="st-nav"><a href="/"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>Home</a><a href="/#learn"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>Learn</a><a href="/#world"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span>Travel</a><a href="/#community"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></span>Community</a><a href="/#login"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span>My Page</a></div></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var sb=window.supabase.createClient('https://wgtpxscigblediugqqtq.supabase.co','sb_publishable_WT9OZ9m8kCTErjpsRI5twg_QVrM0T5a');
+var input=document.getElementById('selfSearch'),count=document.getElementById('selfSearchCount'),empty=document.getElementById('selfSearchEmpty'),tbody=document.getElementById('selfRows');
+var status=document.getElementById('selfStatus'),auth=document.getElementById('selfAuth'),btn=document.getElementById('sfSubmit');
+var me=null,profile=null;
+function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+var filterYear=document.getElementById('filterYear'),filterMonth=document.getElementById('filterMonth');
+function run(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));var q=input.value.trim().toLowerCase(),shown=0,fy=filterYear.value,fm=filterMonth.value;rows.forEach(function(row){var d=row.dataset.date||'';var ok=(!q||row.textContent.toLowerCase().indexOf(q)>-1)&&(!fy||d.slice(0,4)===fy)&&(!fm||d.slice(5,7)===fm);row.style.display=ok?'':'none';if(ok)shown++;});count.textContent=(q||fy||fm)?('Results '+shown+' / 검색 결과 '+shown+'개'):('All '+rows.length+' / 전체 '+rows.length+'개');empty.style.display=shown?'none':'block';}
+function sortRows(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));rows.sort(function(a,b){var da=a.dataset.date||'',db=b.dataset.date||'';if(da!==db)return db<da?-1:1;return (Number(b.dataset.id)||0)-(Number(a.dataset.id)||0);});rows.forEach(function(row){tbody.appendChild(row);});}
+function fmtDate(v){var m=String(v||'').match(/(\d{4})[-./](\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2):(v||'');}
+function addRow(c,no){c.memo=c.memo||c.habit||'';delete c.habit;c.date=fmtDate(c.date);var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(c.date)+'</td><td class="left">'+esc(c.memo)+'</td><td><button type="button" class="rowEdit">수정</button> <button type="button" class="rowDel">삭제</button></td>';tr.dataset.id=no||'';tr.dataset.date=c.date||'';tr.dataset.json=JSON.stringify(c);tbody.appendChild(tr);sortRows();}
+function fillFilterYears(){var minY=new Date().getFullYear()-10;Array.prototype.forEach.call(tbody.querySelectorAll('tr'),function(r){if(r.dataset.date){var y=Number(r.dataset.date.slice(0,4));if(y&&y<minY)minY=y;}});var cur=filterYear.value;filterYear.innerHTML='<option value="">All years / 년도 전체</option>';for(var y=2060;y>=minY;y--){var o=document.createElement('option');o.value=String(y);o.textContent=y+'년';filterYear.appendChild(o);}filterYear.value=cur;}
+async function load(){var r=await sb.from('posts').select('*').eq('category','memories-qa').order('created_at',{ascending:false}).limit(500);if(r.error){status.textContent=r.error.message;return;}var items=[];(r.data||[]).forEach(function(post){try{items.push({record:JSON.parse(post.body),id:post.id,created:post.created_at||''});}catch(e){}});items.sort(function(a,b){var da=a.record.date||'',db=b.record.date||'';if(da!==db)return db<da?-1:1;if(a.created!==b.created)return b.created<a.created?-1:1;return (Number(b.id)||0)-(Number(a.id)||0);});items.forEach(function(item){addRow(item.record,item.id);});fillFilterYears();run();}
+async function checkAuth(){var r=await sb.auth.getSession();me=r.data.session?r.data.session.user:null;if(me){var pr=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=pr.data;auth.textContent='Logged in / 로그인됨: '+((profile&&profile.nickname)||me.email);}else{auth.innerHTML='Log in to register / 등록하려면 <a href="/#login">로그인</a>하세요';}}
+
+var editId=null,cancelBtn=document.getElementById('cancelEdit');
+function endEdit(){editId=null;btn.textContent='Register / 등록하기';cancelBtn.style.display='none';}
+cancelBtn.addEventListener('click',function(){endEdit();status.textContent='Edit cancelled / 수정을 취소했습니다';});
+tbody.addEventListener('click',async function(e){
+ var tr=e.target.closest('tr');if(!tr)return;
+ if(e.target.classList.contains('rowEdit')){var d=JSON.parse(tr.dataset.json||'{}');setYM(fmtDate(d.date||''));document.getElementById('sfMemo').value=d.memo||d.habit||'';editId=tr.dataset.id;btn.textContent='Save edit / 수정 저장';cancelBtn.style.display='';status.textContent='Editing / 수정 중입니다';window.scrollTo({top:0,behavior:'smooth'});}
+ if(e.target.classList.contains('rowDel')){if(!confirm('Delete this record? / 이 글을 삭제할까요?'))return;var r=await sb.from('posts').delete().eq('id',tr.dataset.id).select();if(r.error){status.textContent=r.error.message;return;}if(!r.data||!r.data.length){status.textContent='Delete blocked by policy / 삭제 권한 정책에 막혔습니다';return;}tr.remove();run();status.textContent='Deleted / 삭제됐습니다';}
+});
+btn.addEventListener('click',async function(){
+ var memo=document.getElementById('sfMemo').value.replace(/\r\n?/g,'\n').trim();if(!memo){status.textContent='Enter a memo / 메모-비고를 입력하세요';return;}
+ if(!me){status.textContent='Log in first / 먼저 로그인하세요';return;}
+ if(!profile||profile.is_admin!==true){status.textContent='Admin only / 관리자만 등록할 수 있습니다';return;}
+ var record={date:document.getElementById('sfYear').value+'-'+document.getElementById('sfMonth').value,memo:memo};
+ btn.disabled=true;status.textContent='Registering / 등록 중...';
+ var r;
+ if(editId){r=await sb.from('posts').update({body:JSON.stringify(record)}).eq('id',editId).select();
+  if(r.error||!r.data||!r.data.length){var del=await sb.from('posts').delete().eq('id',editId).select();if(del.error||!del.data||!del.data.length){btn.disabled=false;status.textContent='Edit blocked by policy / 수정 권한 정책에 막혔습니다';return;}r=await sb.from('posts').insert({category:'memories-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(record)}).select().single();}
+  else r={data:r.data[0],error:null};
+ }else r=await sb.from('posts').insert({category:'memories-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(record)}).select().single();
+ btn.disabled=false;
+ if(r.error){status.textContent=r.error.message;return;}
+ if(editId){var old=tbody.querySelector('tr[data-id="'+editId+'"]');if(old)old.remove();}addRow(record,r.data.id);fillFilterYears();run();status.textContent=editId?'Edited / 수정됐습니다':'Registered / 등록됐습니다';endEdit();
+ ['sfMemo'].forEach(function(id){document.getElementById(id).value='';});setYM(new Date().toISOString().slice(0,7));
+});
+(function(){var now=new Date(),sy=document.getElementById('sfYear'),sm=document.getElementById('sfMonth');for(var y=2060;y>=now.getFullYear()-10;y--){var o=document.createElement('option');o.value=String(y);o.textContent=y+'년';sy.appendChild(o);}for(var m=1;m<=12;m++){var mm=('0'+m).slice(-2),o2=document.createElement('option');o2.value=mm;o2.textContent=m+'월';sm.appendChild(o2);var o3=document.createElement('option');o3.value=mm;o3.textContent=m+'월';filterMonth.appendChild(o3);}window.setYM=function(v){var p=String(v||'').split('-');if(p[0])sy.value=p[0];if(p[1])sm.value=p[1];};setYM(now.toISOString().slice(0,7));fillFilterYears();})();
+filterYear.addEventListener('change',run);filterMonth.addEventListener('change',run);input.addEventListener('input',run);run();checkAuth();load();
+})();
+</script>
+</body>
+</html>
