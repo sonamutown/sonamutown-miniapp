@@ -28,6 +28,7 @@ td.no,td.kind{white-space:nowrap;font-weight:800;color:#174b36}
 #bookSearchCount{color:#68766e;margin:8px 2px 0;font-weight:700}
 #bookSearchEmpty{display:none;background:#fff;border:1px solid #dce8df;border-radius:16px;padding:16px;margin:16px 0;color:#68766e}
 .threads-cell{min-width:180px}.threads-preview{max-width:320px}
+.form label{display:block;font-weight:800;color:#174b36;margin:12px 0 4px}.form input,.form textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px;background:#fff}.form button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.form button:disabled{opacity:.55}#bookStatus{font-weight:700;color:#68766e}
 @media(max-width:560px){td,th{padding:8px 6px;font-size:14px}h1{font-size:27px}}
 </style>
 </head>
@@ -38,44 +39,53 @@ td.no,td.kind{white-space:nowrap;font-weight:800;color:#174b36}
 <input class="search" id="bookSearch" type="search" placeholder="Search title, author, publisher / 제목·저자·출판사 검색" aria-label="Search books / 책 검색">
 <p id="bookSearchCount" aria-live="polite"></p>
 <p id="bookSearchEmpty">No matching books / 검색 결과가 없습니다</p>
+<section class="card form" id="bookFormCard"><h2 style="margin-top:0">Add a Book<br>책 직접 등록</h2><p id="bookAuth">Checking login / 로그인 확인 중</p>
+<label>Title / 제목 *<input id="bfTitle" required></label>
+<label>Author / 저자<input id="bfAuthor"></label>
+<label>Publisher / 출판사<input id="bfPublisher"></label>
+<label>Note / 메모<textarea id="bfNote" rows="3"></textarea></label>
+<label>Recommended Link / 추천 링크 주소<input id="bfLink" type="url" inputmode="url" placeholder="https://"></label>
+<label>Threads Link / 스레드 링크<input id="bfThreads" type="url" inputmode="url" placeholder="https://www.threads.com/..."></label>
+<button id="bfSubmit" type="button">Register / 등록하기</button><p id="bookStatus" aria-live="polite"></p></section>
 <h2>Recommended Books<br>추천책</h2>
 <table>
 <thead><tr><th>No.<br>번호</th><th>Title<br>제목</th><th>Author · Publisher<br>저자·출판사</th><th>Note<br>메모</th><th>Recommended Link<br>추천 링크 주소</th><th>Threads Link<br>스레드 링크</th></tr></thead>
-<tbody>
+<tbody id="bookRows">
 <tr><td class="no">00432</td><td>인간 본성의 법칙</td><td>로버트 그린 · 위즈덤하우스</td><td>2026.11.15~2026.12.10</td><td>-</td><td class="threads-cell"><a href="https://www.threads.com/share/FSBDOoqiS" target="_blank" rel="noopener">Threads / 스레드</a></td></tr>
 </tbody>
 </table>
 <nav class="st-menu" aria-label="Main"><div class="st-nav"><a href="/"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>Home</a><a href="/#learn"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>Learn</a><a href="/#world"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span>Travel</a><a href="/#community"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></span>Community</a><a href="/#login" ><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span>My Page</a></div></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
-var input=document.getElementById('bookSearch');
-var count=document.getElementById('bookSearchCount');
-var empty=document.getElementById('bookSearchEmpty');
-var rows=Array.prototype.slice.call(document.querySelectorAll('tbody tr'));
-function run(){
-var q=input.value.trim().toLowerCase();
-var shown=0;
-rows.forEach(function(row){
-var text=row.textContent.toLowerCase();
-var ok=!q||text.indexOf(q)>-1;
-row.style.display=ok?'':'none';
-if(ok)shown++;
+var sb=window.supabase.createClient('https://wgtpxscigblediugqqtq.supabase.co','sb_publishable_WT9OZ9m8kCTErjpsRI5twg_QVrM0T5a');
+var input=document.getElementById('bookSearch'),count=document.getElementById('bookSearchCount'),empty=document.getElementById('bookSearchEmpty'),tbody=document.getElementById('bookRows');
+var status=document.getElementById('bookStatus'),auth=document.getElementById('bookAuth'),btn=document.getElementById('bfSubmit');
+var me=null,profile=null;
+function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+function safeUrl(u){try{var x=new URL(u);return (x.protocol==='http:'||x.protocol==='https:')?x.href:'';}catch(e){return '';}}
+function threadsCell(u){u=safeUrl(u);if(!u)return '-';return '<blockquote class="text-post-media threads-preview" data-text-post-permalink="'+esc(u)+'" data-text-post-version="0"><a href="'+esc(u)+'" target="_blank" rel="noopener">Threads / 스레드</a></blockquote>';}
+function linkCell(u){u=safeUrl(u);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+'</a>':'-';}
+function run(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));var q=input.value.trim().toLowerCase(),shown=0;rows.forEach(function(row){var ok=!q||row.textContent.toLowerCase().indexOf(q)>-1;row.style.display=ok?'':'none';if(ok)shown++;});count.textContent=q?('Results '+shown+' / 검색 결과 '+shown+'개'):('All '+rows.length+' / 전체 '+rows.length+'개');empty.style.display=shown?'none':'block';}
+function addRow(b,no){var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(no||'')+'</td><td>'+esc(b.title)+'</td><td>'+esc([b.author,b.publisher].filter(Boolean).join(' · '))+'</td><td>'+esc(b.note)+'</td><td>'+linkCell(b.link)+'</td><td class="threads-cell">'+threadsCell(b.threads)+'</td>';tbody.prepend(tr);}
+async function load(){var r=await sb.from('posts').select('*').eq('category','books-qa').order('created_at',{ascending:false}).limit(200);if(r.error){status.textContent=r.error.message;return;}(r.data||[]).slice().reverse().forEach(function(post){try{addRow(JSON.parse(post.body),post.id);}catch(e){}});run();if(window.instgrm&&window.instgrm.Embeds)window.instgrm.Embeds.process();}
+async function checkAuth(){var r=await sb.auth.getSession();me=r.data.session?r.data.session.user:null;if(me){var pr=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=pr.data;auth.textContent='Logged in / 로그인됨: '+((profile&&profile.nickname)||me.email);}else{auth.innerHTML='Log in to register / 등록하려면 <a href="/#login">로그인</a>하세요';}}
+btn.addEventListener('click',async function(){
+ var title=document.getElementById('bfTitle').value.trim();if(!title){status.textContent='Enter a title / 제목을 입력하세요';return;}
+ if(!me){status.textContent='Log in first / 먼저 로그인하세요';return;}
+ var book={title:title,author:document.getElementById('bfAuthor').value.trim(),publisher:document.getElementById('bfPublisher').value.trim(),note:document.getElementById('bfNote').value.trim(),link:document.getElementById('bfLink').value.trim(),threads:document.getElementById('bfThreads').value.trim()};
+ btn.disabled=true;status.textContent='Registering / 등록 중...';
+ var r=await sb.from('posts').insert({category:'books-qa',video_url:safeUrl(book.threads)||null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(book)}).select().single();
+ btn.disabled=false;
+ if(r.error){status.textContent=r.error.message;return;}
+ addRow(book,r.data.id);run();status.textContent='Registered / 등록됐습니다';
+ ['bfTitle','bfAuthor','bfPublisher','bfNote','bfLink','bfThreads'].forEach(function(id){document.getElementById(id).value='';});
+ if(window.instgrm&&window.instgrm.Embeds)window.instgrm.Embeds.process();
 });
-count.textContent=q?('Results '+shown+' / 검색 결과 '+shown+'개'):('All '+rows.length+' / 전체 '+rows.length+'개');
-empty.style.display=shown?'none':'block';
-}
-input.addEventListener('input',run);
-run();
+input.addEventListener('input',run);run();checkAuth();load();
 })();
 </script>
 <script async src="https://www.threads.net/embed.js"></script>
-<script>
-document.querySelectorAll('.threads-cell a[href*="threads"]').forEach(function(a){
- var b=document.createElement('blockquote');b.className='text-post-media threads-preview';
- b.setAttribute('data-text-post-permalink',a.href);b.setAttribute('data-text-post-version','0');
- var link=document.createElement('a');link.href=a.href;link.textContent=a.textContent;b.appendChild(link);
- a.replaceWith(b);
-});
-</script>
+<script>document.querySelectorAll('.threads-cell a[href*="threads"]').forEach(function(a){var b=document.createElement('blockquote');b.className='text-post-media threads-preview';b.setAttribute('data-text-post-permalink',a.href);b.setAttribute('data-text-post-version','0');var link=document.createElement('a');link.href=a.href;link.textContent=a.textContent;b.appendChild(link);a.replaceWith(b);});</script>
 </body>
 </html>
