@@ -26,7 +26,7 @@ td.no{white-space:nowrap;font-weight:800;color:#174b36}
 .search:focus{outline:3px solid #cde9d8;border-color:#1f8a57}
 #contactSearchCount{color:#68766e;margin:8px 2px 0;font-weight:700}
 #contactSearchEmpty{display:none;background:#fff;border:1px solid #dce8df;border-radius:16px;padding:16px;margin:16px 0;color:#68766e}
-.form label{display:block;font-weight:800;color:#174b36;margin:12px 0 4px}.form input,.form textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px;background:#fff}.form button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.form button:disabled{opacity:.55}#contactStatus{font-weight:700;color:#68766e}
+.form label{display:block;font-weight:800;color:#174b36;margin:12px 0 4px}.form input,.form textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px;background:#fff}.rowEdit,.rowDel{padding:6px 10px;border:1px solid #b9d8c5;border-radius:10px;background:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.rowDel{color:#b3261e}.form button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.form button:disabled{opacity:.55}#contactStatus{font-weight:700;color:#68766e}
 @media(max-width:560px){td,th{padding:3px 5px;font-size:14px}h1{font-size:27px}}
 </style>
 </head>
@@ -42,10 +42,10 @@ td.no{white-space:nowrap;font-weight:800;color:#174b36}
 <label>Relation · Category / 관계·분류<input id="cfRelation" placeholder="Family, Work, Friend / 가족, 직장, 친구"></label>
 <label>Contact · Memo / 연락처·메모<textarea id="cfMemo" rows="3"></textarea></label>
 <label>Last Contact / 마지막 연락일<input id="cfLast" type="date"></label>
-<button id="cfSubmit" type="button">Register / 등록하기</button><p id="contactStatus" aria-live="polite"></p></section>
+<button id="cfSubmit" type="button">Register / 등록하기</button><button id="cancelEdit" type="button" style="display:none;background:#68766e">Cancel edit / 수정 취소</button><p id="contactStatus" aria-live="polite"></p></section>
 <h2>Contacts<br>인맥 목록</h2>
 <div class="table-wrap"><table><colgroup><col style="width:64px"><col style="width:150px"><col style="width:150px"><col style="width:260px"><col style="width:136px"></colgroup>
-<thead><tr><th>No.<br>번호</th><th>Name<br>이름</th><th>Relation · Category<br>관계·분류</th><th>Contact · Memo<br>연락처·메모</th><th>Last Contact<br>마지막 연락일</th></tr></thead>
+<thead><tr><th>No.<br>번호</th><th>Name<br>이름</th><th>Relation · Category<br>관계·분류</th><th>Contact · Memo<br>연락처·메모</th><th>Last Contact<br>마지막 연락일</th><th>Manage<br>관리</th></tr></thead>
 <tbody id="contactRows"></tbody>
 </table></div>
 <nav class="st-menu" aria-label="Main"><div class="st-nav"><a href="/"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>Home</a><a href="/#learn"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>Learn</a><a href="/#world"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span>Travel</a><a href="/#community"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></span>Community</a><a href="/#login"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span>My Page</a></div></nav>
@@ -58,19 +58,32 @@ var status=document.getElementById('contactStatus'),auth=document.getElementById
 var me=null,profile=null;
 function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
 function run(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));var q=input.value.trim().toLowerCase(),shown=0;rows.forEach(function(row){var ok=!q||row.textContent.toLowerCase().indexOf(q)>-1;row.style.display=ok?'':'none';if(ok)shown++;});count.textContent=q?('Results '+shown+' / 검색 결과 '+shown+'개'):('All '+rows.length+' / 전체 '+rows.length+'개');empty.style.display=shown?'none':'block';}
-function addRow(c,no){var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(no||'')+'</td><td>'+esc(c.name)+'</td><td>'+esc(c.relation)+'</td><td>'+esc(c.memo)+'</td><td>'+esc(c.lastContact)+'</td>';tbody.prepend(tr);}
+function addRow(c,no){var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(no||'')+'</td><td>'+esc(c.name)+'</td><td>'+esc(c.relation)+'</td><td>'+esc(c.memo)+'</td><td>'+esc(c.lastContact)+'</td><td><button type="button" class="rowEdit">수정</button> <button type="button" class="rowDel">삭제</button></td>';tr.dataset.id=no||'';tr.dataset.json=JSON.stringify(c);tbody.prepend(tr);}
 async function load(){var r=await sb.from('posts').select('*').eq('category','contacts-qa').order('created_at',{ascending:false}).limit(500);if(r.error){status.textContent=r.error.message;return;}(r.data||[]).slice().reverse().forEach(function(post){try{addRow(JSON.parse(post.body),post.id);}catch(e){}});run();}
 async function checkAuth(){var r=await sb.auth.getSession();me=r.data.session?r.data.session.user:null;if(me){var pr=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=pr.data;auth.textContent='Logged in / 로그인됨: '+((profile&&profile.nickname)||me.email);}else{auth.innerHTML='Log in to register / 등록하려면 <a href="/#login">로그인</a>하세요';}}
+
+var editId=null,cancelBtn=document.getElementById('cancelEdit');
+function endEdit(){editId=null;btn.textContent='Register / 등록하기';cancelBtn.style.display='none';}
+cancelBtn.addEventListener('click',function(){endEdit();status.textContent='Edit cancelled / 수정을 취소했습니다';});
+tbody.addEventListener('click',async function(e){
+ var tr=e.target.closest('tr');if(!tr)return;
+ if(e.target.classList.contains('rowEdit')){var d=JSON.parse(tr.dataset.json||'{}');document.getElementById('cfName').value=d.name||'';document.getElementById('cfRelation').value=d.relation||'';document.getElementById('cfMemo').value=d.memo||'';document.getElementById('cfLast').value=d.lastContact||'';editId=tr.dataset.id;btn.textContent='Save edit / 수정 저장';cancelBtn.style.display='';status.textContent='Editing / 수정 중입니다';window.scrollTo({top:0,behavior:'smooth'});}
+ if(e.target.classList.contains('rowDel')){if(!confirm('Delete this record? / 이 글을 삭제할까요?'))return;var r=await sb.from('posts').delete().eq('id',tr.dataset.id).select();if(r.error){status.textContent=r.error.message;return;}if(!r.data||!r.data.length){status.textContent='Delete blocked by policy / 삭제 권한 정책에 막혔습니다';return;}tr.remove();run();status.textContent='Deleted / 삭제됐습니다';}
+});
 btn.addEventListener('click',async function(){
  var name=document.getElementById('cfName').value.trim();if(!name){status.textContent='Enter a name / 이름을 입력하세요';return;}
  if(!me){status.textContent='Log in first / 먼저 로그인하세요';return;}
  if(!profile||profile.is_admin!==true){status.textContent='Admin only / 관리자만 등록할 수 있습니다';return;}
  var contact={name:name,relation:document.getElementById('cfRelation').value.trim(),memo:document.getElementById('cfMemo').value.trim(),lastContact:document.getElementById('cfLast').value};
  btn.disabled=true;status.textContent='Registering / 등록 중...';
- var r=await sb.from('posts').insert({category:'contacts-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(contact)}).select().single();
+ var r;
+ if(editId){r=await sb.from('posts').update({body:JSON.stringify(contact)}).eq('id',editId).select();
+  if(r.error||!r.data||!r.data.length){var del=await sb.from('posts').delete().eq('id',editId).select();if(del.error||!del.data||!del.data.length){btn.disabled=false;status.textContent='Edit blocked by policy / 수정 권한 정책에 막혔습니다';return;}r=await sb.from('posts').insert({category:'contacts-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(contact)}).select().single();}
+  else r={data:r.data[0],error:null};
+ }else r=await sb.from('posts').insert({category:'contacts-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(contact)}).select().single();
  btn.disabled=false;
  if(r.error){status.textContent=r.error.message;return;}
- addRow(contact,r.data.id);run();status.textContent='Registered / 등록됐습니다';
+ if(editId){var old=tbody.querySelector('tr[data-id="'+editId+'"]');if(old)old.remove();}addRow(contact,r.data.id);run();status.textContent=editId?'Edited / 수정됐습니다':'Registered / 등록됐습니다';endEdit();
  ['cfName','cfRelation','cfMemo','cfLast'].forEach(function(id){document.getElementById(id).value='';});
 });
 input.addEventListener('input',run);run();checkAuth();load();
