@@ -28,7 +28,7 @@ td.no,td.kind{white-space:nowrap;font-weight:800;color:#174b36}
 #bookSearchCount{color:#68766e;margin:8px 2px 0;font-weight:700}
 #bookSearchEmpty{display:none;background:#fff;border:1px solid #dce8df;border-radius:16px;padding:16px;margin:16px 0;color:#68766e}
 .threads-cell{min-width:180px}.threads-preview{max-width:320px}
-.form label{display:block;font-weight:800;color:#174b36;margin:12px 0 4px}.form input,.form textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px;background:#fff}.form button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.form button:disabled{opacity:.55}#bookStatus{font-weight:700;color:#68766e}
+.form label{display:block;font-weight:800;color:#174b36;margin:12px 0 4px}.form input,.form textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px;background:#fff}.admin-only{display:none}body.is-admin .admin-only{display:table-cell}.rowEdit,.rowDel{padding:6px 10px;border:1px solid #b9d8c5;border-radius:10px;background:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.rowDel{color:#b3261e}.form button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.form button:disabled{opacity:.55}#bookStatus{font-weight:700;color:#68766e}
 @media(max-width:560px){td,th{padding:3px 5px;font-size:14px}h1{font-size:27px}}
 </style>
 </head>
@@ -46,10 +46,10 @@ td.no,td.kind{white-space:nowrap;font-weight:800;color:#174b36}
 <label>Note / 메모<textarea id="bfNote" rows="3"></textarea></label>
 <label>Recommended Link / 추천 링크 주소<input id="bfLink" type="url" inputmode="url" placeholder="https://"></label>
 <label>Threads Link / 스레드 링크<input id="bfThreads" type="url" inputmode="url" placeholder="https://www.threads.com/..."></label>
-<button id="bfSubmit" type="button">Register / 등록하기</button><p id="bookStatus" aria-live="polite"></p></section>
+<button id="bfSubmit" type="button">Register / 등록하기</button><button id="cancelEdit" type="button" style="display:none;background:#68766e">Cancel edit / 수정 취소</button><p id="bookStatus" aria-live="polite"></p></section>
 <h2>Books I Read<br>읽은책</h2>
 <div class="table-wrap"><table><colgroup><col style="width:76px"><col style="width:170px"><col style="width:240px"><col style="width:130px"><col style="width:140px"><col style="width:200px"></colgroup>
-<thead><tr><th>No.<br>번호</th><th>Title<br>제목</th><th>Author · Publisher<br>저자·출판사</th><th>Note<br>메모</th><th>Recommended Link<br>추천 링크 주소</th><th>Threads Link<br>스레드 링크</th></tr></thead>
+<thead><tr><th>No.<br>번호</th><th>Title<br>제목</th><th>Author · Publisher<br>저자·출판사</th><th>Note<br>메모</th><th>Recommended Link<br>추천 링크 주소</th><th>Threads Link<br>스레드 링크</th><th class="admin-only">Manage<br>관리</th></tr></thead>
 <tbody id="bookRows">
 <tr><td class="no"></td><td>서성이다</td><td>장강명</td><td>-</td><td>-</td><td class="threads-cell">-</td></tr>
 <tr><td class="no"></td><td>한 번 사는 인생 어떻게 살아야 하는가</td><td></td><td>-</td><td>-</td><td class="threads-cell">-</td></tr>
@@ -87,9 +87,38 @@ function safeUrl(u){try{var x=new URL(u);return (x.protocol==='http:'||x.protoco
 function threadsCell(u){u=safeUrl(u);if(!u)return '-';return '<blockquote class="text-post-media threads-preview" data-text-post-permalink="'+esc(u)+'" data-text-post-version="0"><a href="'+esc(u)+'" target="_blank" rel="noopener">Threads / 스레드</a></blockquote>';}
 function linkCell(u){u=safeUrl(u);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+'</a>':'-';}
 function run(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));var q=input.value.trim().toLowerCase(),shown=0;rows.forEach(function(row){var ok=!q||row.textContent.toLowerCase().indexOf(q)>-1;row.style.display=ok?'':'none';if(ok)shown++;});count.textContent=q?('Results '+shown+' / 검색 결과 '+shown+'개'):('All '+rows.length+' / 전체 '+rows.length+'개');empty.style.display=shown?'none':'block';}
-function addRow(b,no){var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(no||'')+'</td><td>'+esc(b.title)+'</td><td>'+esc([b.author,b.publisher].filter(Boolean).join(' · '))+'</td><td>'+esc(b.note)+'</td><td>'+linkCell(b.link)+'</td><td class="threads-cell">'+threadsCell(b.threads)+'</td>';tbody.prepend(tr);}
-async function load(){var r=await sb.from('posts').select('*').eq('category','readbooks-qa').order('created_at',{ascending:false}).limit(200);if(r.error){status.textContent=r.error.message;return;}(r.data||[]).slice().reverse().forEach(function(post){try{addRow(JSON.parse(post.body),post.id);}catch(e){}});run();if(window.instgrm&&window.instgrm.Embeds)window.instgrm.Embeds.process();}
-async function checkAuth(){var r=await sb.auth.getSession();me=r.data.session?r.data.session.user:null;if(me){var pr=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=pr.data;auth.textContent='Logged in / 로그인됨: '+((profile&&profile.nickname)||me.email);}else{auth.innerHTML='Log in to register / 등록하려면 <a href="/#login">로그인</a>하세요';}}
+function addRow(b,no){var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(no||'')+'</td><td>'+esc(b.title)+'</td><td>'+esc([b.author,b.publisher].filter(Boolean).join(' · '))+'</td><td>'+esc(b.note)+'</td><td>'+linkCell(b.link)+'</td><td class="threads-cell">'+threadsCell(b.threads)+'</td>';tr.dataset.postId=no||'';tr.dataset.json=JSON.stringify(b);tr.innerHTML+='<td class="admin-only"><button type="button" class="rowEdit">수정</button> <button type="button" class="rowDel">삭제</button></td>';tbody.prepend(tr);}
+
+var editTarget=null,cancelBtn=document.getElementById('cancelEdit');
+Array.prototype.forEach.call(tbody.querySelectorAll('tr'),function(tr){var td=document.createElement('td');td.className='admin-only';td.innerHTML='<button type="button" class="rowEdit">수정</button> <button type="button" class="rowDel">삭제</button>';tr.appendChild(td);});
+function rowKey(tr){var no=tr.cells[0].textContent.trim();return no||tr.cells[1].textContent.trim();}
+function parseRow(tr){if(tr.dataset.json){try{return JSON.parse(tr.dataset.json);}catch(e){}}var ap=tr.cells[2].textContent.trim().split(' · ');var th=tr.getAttribute('data-threads')||Array.prototype.map.call(tr.cells[5].querySelectorAll('a'),function(a){return a.href;}).join(' ');return {title:tr.cells[1].textContent.trim(),author:ap[0]||'',publisher:ap[1]||'',note:tr.cells[3].textContent.trim()==='-'?'':tr.cells[3].textContent.trim(),link:tr.cells[4].querySelector("a")?tr.cells[4].querySelector("a").href:"",threads:th};}
+function updateRow(tr,b){tr.cells[1].textContent=b.title;tr.setAttribute('data-title',b.title);tr.cells[2].textContent=[b.author,b.publisher].filter(Boolean).join(' · ');if(!(editTarget&&editTarget.keepNote&&b.note===editTarget.origNote))tr.cells[3].textContent=b.note||'-';tr.cells[4].innerHTML=linkCell(b.link);tr.cells[5].innerHTML=threadsCell(b.threads);tr.setAttribute('data-threads',b.threads||'');tr.dataset.json=JSON.stringify(b);}
+async function applyOverrides(){var r=await sb.from('posts').select('*').eq('category','readbooks-edit-qa').order('created_at',{ascending:true}).limit(500);if(r.error||!r.data)return;r.data.forEach(function(post){try{var o=JSON.parse(post.body);var tr=Array.prototype.find.call(tbody.querySelectorAll('tr'),function(x){return rowKey(x)===o.key;});if(!tr)return;if(o.action==='delete')tr.remove();else if(o.book)updateRow(tr,o.book);}catch(e){}});}
+function endEdit(){editTarget=null;btn.textContent='Register / 등록하기';cancelBtn.style.display='none';}
+cancelBtn.addEventListener('click',function(){endEdit();status.textContent='Edit cancelled / 수정을 취소했습니다';});
+tbody.addEventListener('click',async function(e){
+ var tr=e.target.closest('tr');if(!tr)return;
+ if(!profile||profile.is_admin!==true){status.textContent='Admin only / 관리자만 수정·삭제할 수 있습니다';return;}
+ if(e.target.classList.contains('rowEdit')){var b=parseRow(tr);document.getElementById('bfTitle').value=b.title||'';document.getElementById('bfAuthor').value=b.author||'';document.getElementById('bfPublisher').value=b.publisher||'';document.getElementById('bfNote').value=b.note||'';document.getElementById("bfLink").value=b.link||"";document.getElementById('bfThreads').value=b.threads||'';editTarget={tr:tr,key:rowKey(tr),postId:tr.dataset.postId||'',origNote:b.note||'',keepNote:!!tr.cells[3].querySelector('a')};btn.textContent='Save edit / 수정 저장';cancelBtn.style.display='';status.textContent='Editing / 수정 중입니다 (번호·순서 유지)';window.scrollTo({top:0,behavior:'smooth'});}
+ if(e.target.classList.contains('rowDel')){if(!confirm('Delete this book? / 이 책을 삭제할까요?'))return;
+  if(tr.dataset.postId){var r=await sb.from('posts').delete().eq('id',tr.dataset.postId).select();if(r.error||!r.data||!r.data.length){status.textContent='Delete blocked by policy / 삭제 권한 정책에 막혔습니다';return;}}
+  else{var r2=await sb.from('posts').insert({category:'readbooks-edit-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify({key:rowKey(tr),action:'delete'})}).select().single();if(r2.error){status.textContent=r2.error.message;return;}}
+  tr.remove();run();status.textContent='Deleted / 삭제됐습니다';}
+});
+btn.addEventListener('click',async function(e){
+ if(!editTarget)return;e.stopImmediatePropagation();
+ var title=document.getElementById('bfTitle').value.trim();if(!title){status.textContent='Enter a title / 제목을 입력하세요';return;}
+ var book={title:title,author:document.getElementById('bfAuthor').value.trim(),publisher:document.getElementById('bfPublisher').value.trim(),note:document.getElementById('bfNote').value.trim(),link:document.getElementById("bfLink").value.trim(),threads:document.getElementById('bfThreads').value.trim()};
+ btn.disabled=true;status.textContent='Saving edit / 수정 저장 중...';
+ if(editTarget.postId){var r=await sb.from('posts').update({body:JSON.stringify(book)}).eq('id',editTarget.postId).select();
+  if(r.error||!r.data||!r.data.length){var del=await sb.from('posts').delete().eq('id',editTarget.postId).select();if(del.error||!del.data||!del.data.length){btn.disabled=false;status.textContent='Edit blocked by policy / 수정 권한 정책에 막혔습니다';return;}var ins=await sb.from('posts').insert({category:'readbooks-qa',video_url:safeUrl(book.threads)||null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(book)}).select().single();if(ins.error){btn.disabled=false;status.textContent=ins.error.message;return;}editTarget.tr.dataset.postId=ins.data.id;}}
+ else{var r2=await sb.from('posts').insert({category:'readbooks-edit-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify({key:editTarget.key,action:'edit',book:book})}).select().single();if(r2.error){btn.disabled=false;status.textContent=r2.error.message;return;}}
+ updateRow(editTarget.tr,book);btn.disabled=false;run();status.textContent='Edited / 수정됐습니다';endEdit();
+ ['bfTitle','bfAuthor','bfPublisher','bfNote',bfLink,'bfThreads'].forEach(function(id){document.getElementById(id).value='';});
+});
+async function load(){var r=await sb.from('posts').select('*').eq('category','readbooks-qa').order('created_at',{ascending:false}).limit(200);if(r.error){status.textContent=r.error.message;return;}(r.data||[]).slice().reverse().forEach(function(post){try{addRow(JSON.parse(post.body),post.id);}catch(e){}});await applyOverrides();run();if(window.instgrm&&window.instgrm.Embeds)window.instgrm.Embeds.process();}
+async function checkAuth(){var r=await sb.auth.getSession();me=r.data.session?r.data.session.user:null;if(me){var pr=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=pr.data;auth.textContent='Logged in / 로그인됨: '+((profile&&profile.nickname)||me.email);if(profile&&profile.is_admin===true)document.body.classList.add('is-admin');}else{auth.innerHTML='Log in to register / 등록하려면 <a href="/#login">로그인</a>하세요';}}
 btn.addEventListener('click',async function(){
  var title=document.getElementById('bfTitle').value.trim();if(!title){status.textContent='Enter a title / 제목을 입력하세요';return;}
  if(!me){status.textContent='Log in first / 먼저 로그인하세요';return;}
