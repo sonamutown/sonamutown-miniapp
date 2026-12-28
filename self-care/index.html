@@ -34,18 +34,18 @@ td.no{white-space:nowrap;font-weight:800;color:#174b36}
 <header class="st-top"><a class="st-brand" href="/" aria-label="Home"><span class="st-tree">🌲</span><span class="st-title">SONAMUTOWN<span class="st-sub" style="display:block">KOREAN TO THE WORLD</span></span></a></header>
 <h1>Self Care<br>자기관리 리스트</h1>
 <p class="tag">Admin only · 관리자 전용 — Free Global Korean Learning Community · 글로벌 무료 한국어 학습 커뮤니티</p>
-<input class="search" id="selfSearch" type="search" placeholder="Search date, habit, memo / 날짜·항목·메모 검색" aria-label="Search self care / 자기관리 검색">
+<input class="search" id="selfSearch" type="search" placeholder="Search date, habit, memo / 년-월-일·항목·메모-비고 검색" aria-label="Search self care / 자기관리 검색">
 <p id="selfSearchCount" aria-live="polite"></p>
 <p id="selfSearchEmpty">No matching records / 검색 결과가 없습니다</p>
 <section class="card form" id="selfFormCard"><h2 style="margin-top:0">Add a Record<br>자기관리 직접 등록</h2><p id="selfAuth">Checking login / 로그인 확인 중</p>
-<label>Date / 날짜<input id="sfDate" type="date"></label>
+<label>Date (YYYY-MM-DD) / 년-월-일<input id="sfDate" type="date"></label>
 <label>Habit · Item / 항목·습관 *<input id="sfHabit" placeholder="Exercise, Reading, Meditation / 운동, 독서, 명상"></label>
 <label>Done / 완료 여부<select id="sfDone"><option value="완료">Done / 완료</option><option value="미완료">Not yet / 미완료</option></select></label>
-<label>Memo / 메모<textarea id="sfMemo" rows="3"></textarea></label>
+<label>Memo / 메모-비고<textarea id="sfMemo" rows="3"></textarea></label>
 <button id="sfSubmit" type="button">Register / 등록하기</button><button id="cancelEdit" type="button" style="display:none;background:#68766e">Cancel edit / 수정 취소</button><p id="selfStatus" aria-live="polite"></p></section>
 <h2>Self Care<br>자기관리 목록</h2>
 <div class="table-wrap"><table><colgroup><col style="width:64px"><col style="width:130px"><col style="width:220px"><col style="width:110px"><col style="width:236px"></colgroup>
-<thead><tr><th>No.<br>번호</th><th>Date<br>날짜</th><th>Habit · Item<br>항목·습관</th><th>Done<br>완료 여부</th><th>Memo<br>메모</th><th>Manage<br>관리</th></tr></thead>
+<thead><tr><th>No.<br>번호</th><th>Date<br>년-월-일</th><th>Habit · Item<br>항목·습관</th><th>Done<br>완료 여부</th><th>Memo<br>메모-비고</th><th>Manage<br>관리</th></tr></thead>
 <tbody id="selfRows"></tbody>
 </table></div>
 <nav class="st-menu" aria-label="Main"><div class="st-nav"><a href="/"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>Home</a><a href="/#learn"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>Learn</a><a href="/#world"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span>Travel</a><a href="/#community"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></span>Community</a><a href="/#login"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span>My Page</a></div></nav>
@@ -59,7 +59,8 @@ var me=null,profile=null;
 function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
 function run(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));var q=input.value.trim().toLowerCase(),shown=0;rows.forEach(function(row){var ok=!q||row.textContent.toLowerCase().indexOf(q)>-1;row.style.display=ok?'':'none';if(ok)shown++;});count.textContent=q?('Results '+shown+' / 검색 결과 '+shown+'개'):('All '+rows.length+' / 전체 '+rows.length+'개');empty.style.display=shown?'none':'block';}
 function sortRows(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));rows.sort(function(a,b){var da=a.dataset.date||'',db=b.dataset.date||'';if(da!==db)return db<da?-1:1;return (Number(b.dataset.id)||0)-(Number(a.dataset.id)||0);});rows.forEach(function(row){tbody.appendChild(row);});}
-function addRow(c,no){var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(no||'')+'</td><td>'+esc(c.date)+'</td><td>'+esc(c.habit)+'</td><td>'+esc(c.done)+'</td><td>'+esc(c.memo)+'</td><td><button type="button" class="rowEdit">수정</button> <button type="button" class="rowDel">삭제</button></td>';tr.dataset.id=no||'';tr.dataset.date=c.date||'';tr.dataset.json=JSON.stringify(c);tbody.appendChild(tr);sortRows();}
+function fmtDate(v){var m=String(v||'').match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):(v||'');}
+function addRow(c,no){c.date=fmtDate(c.date);var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(no||'')+'</td><td>'+esc(c.date)+'</td><td>'+esc(c.habit)+'</td><td>'+esc(c.done)+'</td><td>'+esc(c.memo)+'</td><td><button type="button" class="rowEdit">수정</button> <button type="button" class="rowDel">삭제</button></td>';tr.dataset.id=no||'';tr.dataset.date=c.date||'';tr.dataset.json=JSON.stringify(c);tbody.appendChild(tr);sortRows();}
 async function load(){var r=await sb.from('posts').select('*').eq('category','selfcare-qa').order('created_at',{ascending:false}).limit(500);if(r.error){status.textContent=r.error.message;return;}var items=[];(r.data||[]).forEach(function(post){try{items.push({record:JSON.parse(post.body),id:post.id,created:post.created_at||''});}catch(e){}});items.sort(function(a,b){var da=a.record.date||'',db=b.record.date||'';if(da!==db)return db<da?-1:1;if(a.created!==b.created)return b.created<a.created?-1:1;return (Number(b.id)||0)-(Number(a.id)||0);});items.forEach(function(item){addRow(item.record,item.id);});run();}
 async function checkAuth(){var r=await sb.auth.getSession();me=r.data.session?r.data.session.user:null;if(me){var pr=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=pr.data;auth.textContent='Logged in / 로그인됨: '+((profile&&profile.nickname)||me.email);}else{auth.innerHTML='Log in to register / 등록하려면 <a href="/#login">로그인</a>하세요';}}
 
