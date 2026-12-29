@@ -17,7 +17,7 @@ SonamuTown (소나무타운) is a free, open community where learners around the
 - Essential Korean expressions with audio: 9. Hangul basics: 14 consonants and 10 vowels.
 - Study in Korea: 135 university language institutes; tuition checked 2026-12-26, 98 confirmed and 37 to check on official sites; Seoul average KRW 1.64M per term, regional average KRW 1.30M per term.
 - TOPIK 2027: 4 Korea PBT dates listed (Jan 10, Apr 11, May 16, Jul 4); overseas registration varies; confirm fees at https://www.topik.go.kr.
-- Recommended Books: 20 titles (0001-0020) at https://sonamutown.com/books/; same-title duplicates add Threads links to the existing row.
+- Recommended Books: 574 titles (0001-0574) at https://sonamutown.com/books/; same-title duplicates add Threads links to the existing row.
 - Limitation: SonamuTown is a community learning guide, not a university, visa agency, or official TOPIK registration site.
 
 ## Main Pages
