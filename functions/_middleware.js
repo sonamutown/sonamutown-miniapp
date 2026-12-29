@@ -20,6 +20,8 @@ const PROTECTED_PATHS = new Set([
   '/memories/',
   '/music',
   '/music/',
+  '/travel-checklist',
+  '/travel-checklist/',
   '/meeting-notes',
   '/meeting-notes/',
   '/admin-english-textbook',
