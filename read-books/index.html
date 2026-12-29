@@ -117,7 +117,8 @@ btn.addEventListener('click',async function(e){
  updateRow(editTarget.tr,book);btn.disabled=false;run();status.textContent='Edited / 수정됐습니다';endEdit();
  ['bfTitle','bfAuthor','bfPublisher','bfNote',bfLink,'bfThreads'].forEach(function(id){document.getElementById(id).value='';});
 });
-async function load(){var r=await sb.from('posts').select('*').eq('category','readbooks-qa').order('created_at',{ascending:true}).limit(1000);if(r.error){status.textContent=r.error.message;return;}(r.data||[]).map(function(post){try{return {post:post,book:JSON.parse(post.body)};}catch(e){return null;}}).filter(Boolean).sort(function(a,b){return (a.book.idx||9999)-(b.book.idx||9999);}).forEach(function(x){addRow(x.book,x.post.id,true);});await applyOverrides();run();if(window.instgrm&&window.instgrm.Embeds)window.instgrm.Embeds.process();}
+function sortRows(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));rows.map(function(tr,i){var n=parseInt(tr.cells[0].textContent.trim(),10);var idx=9999;try{idx=JSON.parse(tr.dataset.json||'{}').idx||9999;}catch(e){}return {tr:tr,i:i,no:isNaN(n)?Infinity:n,idx:idx};}).sort(function(a,b){return (b.no-a.no)||(a.idx-b.idx)||(a.i-b.i);}).forEach(function(x){tbody.appendChild(x.tr);});}
+async function load(){var r=await sb.from('posts').select('*').eq('category','readbooks-qa').order('created_at',{ascending:true}).limit(1000);if(r.error){status.textContent=r.error.message;return;}(r.data||[]).map(function(post){try{return {post:post,book:JSON.parse(post.body)};}catch(e){return null;}}).filter(Boolean).sort(function(a,b){return (a.book.idx||9999)-(b.book.idx||9999);}).forEach(function(x){addRow(x.book,x.post.id,true);});await applyOverrides();sortRows();run();if(window.instgrm&&window.instgrm.Embeds)window.instgrm.Embeds.process();}
 async function checkAuth(){var r=await sb.auth.getSession();me=r.data.session?r.data.session.user:null;if(me){var pr=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=pr.data;auth.textContent='Logged in / 로그인됨: '+((profile&&profile.nickname)||me.email);if(profile&&profile.is_admin===true)document.body.classList.add('is-admin');}else{auth.innerHTML='Log in to register / 등록하려면 <a href="/#login">로그인</a>하세요';}}
 btn.addEventListener('click',async function(){
  var title=document.getElementById('bfTitle').value.trim();if(!title){status.textContent='Enter a title / 제목을 입력하세요';return;}
@@ -131,7 +132,7 @@ btn.addEventListener('click',async function(){
  ['bfTitle','bfAuthor','bfPublisher','bfNote','bfLink','bfThreads'].forEach(function(id){document.getElementById(id).value='';});
  if(window.instgrm&&window.instgrm.Embeds)window.instgrm.Embeds.process();
 });
-input.addEventListener('input',run);run();checkAuth();load();
+input.addEventListener('input',run);sortRows();run();checkAuth();load();
 })();
 </script>
 <script async src="https://www.threads.net/embed.js"></script>
