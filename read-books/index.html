@@ -40,6 +40,7 @@ td.no,td.kind{white-space:nowrap;font-weight:800;color:#174b36;text-align:center
 <p id="bookSearchCount" aria-live="polite"></p>
 <p id="bookSearchEmpty">No matching books / 검색 결과가 없습니다</p>
 <section class="card form" id="bookFormCard"><h2 style="margin-top:0">Add a Book<br>책 직접 등록</h2><p id="bookAuth">Checking login / 로그인 확인 중</p>
+<label>Number / 번호<input id="bfNo" inputmode="numeric" placeholder="00434"></label>
 <label>Title / 제목 *<input id="bfTitle" required></label>
 <label>Author / 저자<input id="bfAuthor"></label>
 <label>Publisher / 출판사<input id="bfPublisher"></label>
@@ -51,8 +52,8 @@ td.no,td.kind{white-space:nowrap;font-weight:800;color:#174b36;text-align:center
 <div class="table-wrap"><table><colgroup><col style="width:76px"><col style="width:300px"><col style="width:240px"><col style="width:130px"><col style="width:140px"><col style="width:200px"></colgroup>
 <thead><tr><th>No.<br>번호</th><th>Title<br>제목</th><th>Author · Publisher<br>저자·출판사</th><th>Note<br>메모</th><th>Recommended Link<br>추천 링크 주소</th><th>Threads Link<br>스레드 링크</th><th class="admin-only">Manage<br>관리</th></tr></thead>
 <tbody id="bookRows">
-<tr><td class="no"></td><td>서성이다</td><td>장강명</td><td>-</td><td>-</td><td class="threads-cell">-</td></tr>
-<tr><td class="no"></td><td>한 번 사는 인생 어떻게 살아야 하는가</td><td></td><td>-</td><td>-</td><td class="threads-cell">-</td></tr>
+<tr><td class="no">00434</td><td>서성이다</td><td>장강명</td><td>-</td><td>-</td><td class="threads-cell">-</td></tr>
+<tr><td class="no">00433</td><td>한 번 사는 인생 어떻게 살아야 하는가</td><td></td><td>-</td><td>-</td><td class="threads-cell">-</td></tr>
 <tr><td class="no">00432</td><td>인간 본성의 법칙</td><td>로버트 그린 · 위즈덤하우스</td><td>2026.11.15~2026.12.10</td><td>-</td><td class="threads-cell"><a href="https://www.threads.com/share/FSBDOoqiS" target="_blank" rel="noopener">Threads / 스레드</a></td></tr>
 <tr><td class="no">00362</td><td>촐라체</td><td>박범신 · 푸른숲</td><td>-</td><td>-</td><td class="threads-cell">-</td></tr>
 <tr><td class="no">00349</td><td>밑바닥 사람들</td><td>잭 런던 · 궁리출판</td><td>-</td><td>-</td><td class="threads-cell">-</td></tr>
@@ -92,15 +93,15 @@ function normT(t){return (t||'').toLowerCase().replace(/[\s\.,·:;!?~\-–—_'"
 var editTarget=null,cancelBtn=document.getElementById('cancelEdit');
 Array.prototype.forEach.call(tbody.querySelectorAll('tr'),function(tr){var td=document.createElement('td');td.className='admin-only';td.innerHTML='<button type="button" class="rowEdit">수정</button> <button type="button" class="rowDel">삭제</button>';tr.appendChild(td);});
 function rowKey(tr){var no=tr.cells[0].textContent.trim();return no||tr.cells[1].textContent.trim();}
-function parseRow(tr){if(tr.dataset.json){try{return JSON.parse(tr.dataset.json);}catch(e){}}var ap=tr.cells[2].textContent.trim().split(' · ');var th=tr.getAttribute('data-threads')||Array.prototype.map.call(tr.cells[5].querySelectorAll('a'),function(a){return a.href;}).join(' ');return {title:tr.cells[1].textContent.trim(),author:ap[0]||'',publisher:ap[1]||'',note:tr.cells[3].textContent.trim()==='-'?'':tr.cells[3].textContent.trim(),link:tr.cells[4].querySelector("a")?tr.cells[4].querySelector("a").href:"",threads:th};}
-function updateRow(tr,b){tr.cells[1].textContent=b.title;tr.setAttribute('data-title',b.title);tr.cells[2].textContent=[b.author,b.publisher].filter(Boolean).join(' · ');if(!(editTarget&&editTarget.keepNote&&b.note===editTarget.origNote))tr.cells[3].textContent=b.note||'-';tr.cells[4].innerHTML=linkCell(b.link);tr.cells[5].innerHTML=threadsCell(b.threads);tr.setAttribute('data-threads',b.threads||'');tr.dataset.json=JSON.stringify(b);}
+function parseRow(tr){if(tr.dataset.json){try{return JSON.parse(tr.dataset.json);}catch(e){}}var ap=tr.cells[2].textContent.trim().split(' · ');var th=tr.getAttribute('data-threads')||Array.prototype.map.call(tr.cells[5].querySelectorAll('a'),function(a){return a.href;}).join(' ');return {no:tr.cells[0].textContent.trim(),title:tr.cells[1].textContent.trim(),author:ap[0]||'',publisher:ap[1]||'',note:tr.cells[3].textContent.trim()==='-'?'':tr.cells[3].textContent.trim(),link:tr.cells[4].querySelector("a")?tr.cells[4].querySelector("a").href:"",threads:th};}
+function updateRow(tr,b){if(b.no)tr.cells[0].textContent=b.no;tr.cells[1].textContent=b.title;tr.setAttribute('data-title',b.title);tr.cells[2].textContent=[b.author,b.publisher].filter(Boolean).join(' · ');if(!(editTarget&&editTarget.keepNote&&b.note===editTarget.origNote))tr.cells[3].textContent=b.note||'-';tr.cells[4].innerHTML=linkCell(b.link);tr.cells[5].innerHTML=threadsCell(b.threads);tr.setAttribute('data-threads',b.threads||'');tr.dataset.json=JSON.stringify(b);}
 async function applyOverrides(){var r=await sb.from('posts').select('*').eq('category','readbooks-edit-qa').order('created_at',{ascending:true}).limit(500);if(r.error||!r.data)return;r.data.forEach(function(post){try{var o=JSON.parse(post.body);var tr=Array.prototype.find.call(tbody.querySelectorAll('tr'),function(x){return rowKey(x)===o.key;});if(!tr)return;if(o.action==='delete')tr.remove();else if(o.book)updateRow(tr,o.book);}catch(e){}});}
 function endEdit(){editTarget=null;btn.textContent='Register / 등록하기';cancelBtn.style.display='none';}
 cancelBtn.addEventListener('click',function(){endEdit();status.textContent='Edit cancelled / 수정을 취소했습니다';});
 tbody.addEventListener('click',async function(e){
  var tr=e.target.closest('tr');if(!tr)return;
  if(!profile||profile.is_admin!==true){status.textContent='Admin only / 관리자만 수정·삭제할 수 있습니다';return;}
- if(e.target.classList.contains('rowEdit')){var b=parseRow(tr);document.getElementById('bfTitle').value=b.title||'';document.getElementById('bfAuthor').value=b.author||'';document.getElementById('bfPublisher').value=b.publisher||'';document.getElementById('bfNote').value=b.note||'';document.getElementById("bfLink").value=b.link||"";document.getElementById('bfThreads').value=b.threads||'';editTarget={tr:tr,key:rowKey(tr),postId:tr.dataset.postId||'',origNote:b.note||'',keepNote:!!tr.cells[3].querySelector('a')};btn.textContent='Save edit / 수정 저장';cancelBtn.style.display='';status.textContent='Editing / 수정 중입니다 (번호·순서 유지)';window.scrollTo({top:0,behavior:'smooth'});}
+ if(e.target.classList.contains('rowEdit')){var b=parseRow(tr);document.getElementById('bfNo').value=b.no||tr.cells[0].textContent.trim();document.getElementById('bfTitle').value=b.title||'';document.getElementById('bfAuthor').value=b.author||'';document.getElementById('bfPublisher').value=b.publisher||'';document.getElementById('bfNote').value=b.note||'';document.getElementById("bfLink").value=b.link||"";document.getElementById('bfThreads').value=b.threads||'';editTarget={tr:tr,key:rowKey(tr),postId:tr.dataset.postId||'',origNote:b.note||'',keepNote:!!tr.cells[3].querySelector('a')};btn.textContent='Save edit / 수정 저장';cancelBtn.style.display='';status.textContent='Editing / 수정 중입니다 (번호·순서 유지)';window.scrollTo({top:0,behavior:'smooth'});}
  if(e.target.classList.contains('rowDel')){if(!confirm('Delete this book? / 이 책을 삭제할까요?'))return;
   if(tr.dataset.postId){var r=await sb.from('posts').delete().eq('id',tr.dataset.postId).select();if(r.error||!r.data||!r.data.length){status.textContent='Delete blocked by policy / 삭제 권한 정책에 막혔습니다';return;}}
   else{var r2=await sb.from('posts').insert({category:'readbooks-edit-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify({key:rowKey(tr),action:'delete'})}).select().single();if(r2.error){status.textContent=r2.error.message;return;}}
@@ -109,7 +110,7 @@ tbody.addEventListener('click',async function(e){
 btn.addEventListener('click',async function(e){
  if(!editTarget)return;e.stopImmediatePropagation();
  var title=document.getElementById('bfTitle').value.trim();if(!title){status.textContent='Enter a title / 제목을 입력하세요';return;}
- var book={title:title,author:document.getElementById('bfAuthor').value.trim(),publisher:document.getElementById('bfPublisher').value.trim(),note:document.getElementById('bfNote').value.trim(),link:document.getElementById("bfLink").value.trim(),threads:document.getElementById('bfThreads').value.trim()};
+ var book={no:document.getElementById('bfNo').value.trim(),title:title,author:document.getElementById('bfAuthor').value.trim(),publisher:document.getElementById('bfPublisher').value.trim(),note:document.getElementById('bfNote').value.trim(),link:document.getElementById("bfLink").value.trim(),threads:document.getElementById('bfThreads').value.trim()};
  btn.disabled=true;status.textContent='Saving edit / 수정 저장 중...';
  if(editTarget.postId){var r=await sb.from('posts').update({body:JSON.stringify(book)}).eq('id',editTarget.postId).select();
   if(r.error||!r.data||!r.data.length){var del=await sb.from('posts').delete().eq('id',editTarget.postId).select();if(del.error||!del.data||!del.data.length){btn.disabled=false;status.textContent='Edit blocked by policy / 수정 권한 정책에 막혔습니다';return;}var ins=await sb.from('posts').insert({category:'readbooks-qa',video_url:safeUrl(book.threads)||null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(book)}).select().single();if(ins.error){btn.disabled=false;status.textContent=ins.error.message;return;}editTarget.tr.dataset.postId=ins.data.id;}}
@@ -123,7 +124,7 @@ async function checkAuth(){var r=await sb.auth.getSession();me=r.data.session?r.
 btn.addEventListener('click',async function(){
  var title=document.getElementById('bfTitle').value.trim();if(!title){status.textContent='Enter a title / 제목을 입력하세요';return;}
  if(!me){status.textContent='Log in first / 먼저 로그인하세요';return;}
- var book={title:title,author:document.getElementById('bfAuthor').value.trim(),publisher:document.getElementById('bfPublisher').value.trim(),note:document.getElementById('bfNote').value.trim(),link:document.getElementById('bfLink').value.trim(),threads:document.getElementById('bfThreads').value.trim()};
+ var book={no:document.getElementById('bfNo').value.trim(),title:title,author:document.getElementById('bfAuthor').value.trim(),publisher:document.getElementById('bfPublisher').value.trim(),note:document.getElementById('bfNote').value.trim(),link:document.getElementById('bfLink').value.trim(),threads:document.getElementById('bfThreads').value.trim()};
  btn.disabled=true;status.textContent='Registering / 등록 중...';
  var r=await sb.from('posts').insert({category:'readbooks-qa',video_url:safeUrl(book.threads)||null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(book)}).select().single();
  btn.disabled=false;
