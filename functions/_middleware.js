@@ -2,6 +2,8 @@ const SUPABASE_URL = 'https://wgtpxscigblediugqqtq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_WT9OZ9m8kCTErjpsRI5twg_QVrM0T5a';
 const ADMIN_COOKIE = 'sonamu_admin_token';
 const PROTECTED_PATHS = new Set([
+  '/admin',
+  '/admin/',
   '/admin-check',
   '/admin-check/',
   '/admin-invest',
