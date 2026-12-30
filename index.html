@@ -158,7 +158,7 @@ async function refreshAuth(){const {data}=await sb.auth.getUser();me=data.user||
  if(me){const {data:prof}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();myProfile=prof;}else{myProfile=null;} await syncAdminCookie();handleAdminNext();
  document.getElementById('authBox').style.display=me?'none':'block';
  document.getElementById('memberBox').style.display=me?'block':'none';
- if(me)document.getElementById('memberInfo').textContent='🌲 '+(myProfile?myProfile.nickname+' · '+(myProfile.country||''):me.email);
+ if(me)document.getElementById('memberInfo').textContent='🌲 '+(myProfile?myProfile.nickname+(myProfile.country?' · '+flagOf(myProfile.country):''):me.email);
  document.getElementById('authState').textContent=me?('Posting as '+(myProfile?myProfile.nickname:me.email)):'Guests can read. Sign up or log in on My Page to post.';
  ['postText','postVideoLink','countryText','countryVideoLink'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!me;});
  const isAdmin=!!(myProfile&&myProfile.is_admin);
