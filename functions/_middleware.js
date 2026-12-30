@@ -26,6 +26,8 @@ const PROTECTED_PATHS = new Set([
   '/storage/',
   '/library',
   '/library/',
+  '/hospital',
+  '/hospital/',
   '/meeting-notes',
   '/meeting-notes/',
   '/admin-english-textbook',
