@@ -97,7 +97,7 @@ btn.addEventListener('click',async function(){
 filterYear.addEventListener('change',run);filterMonth.addEventListener('change',run);filterItem.addEventListener('change',run);input.addEventListener('input',run);run();checkAuth();load();
 })();
 </script>
-<div id="boardGate" style="position:fixed;inset:0;background:#fbfaf6;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px"><div style="max-width:360px;width:100%;background:#fff;border:1px solid #d8e6dc;border-radius:20px;padding:24px;text-align:center"><h2 style="color:#174b36;margin-top:0">계정관리 비밀번호</h2><p id="gateMsg" style="color:#5a6b60">비밀번호를 입력하세요</p><input id="gatePw" type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:14px;font-size:20px;border:1px solid #b9d8c5;border-radius:12px;text-align:center"><button id="gateBtn" type="button" style="width:100%;margin-top:12px;padding:16px;font-size:20px;font-weight:900;background:#174b36;color:#fff;border:0;border-radius:14px">열기</button></div></div>
+<div id="boardGate" style="position:fixed;inset:0;background:#fbfaf6;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px"><div style="max-width:360px;width:100%;background:#fff;border:1px solid #d8e6dc;border-radius:20px;padding:24px;text-align:center"><h2 style="color:#174b36;margin-top:0">계정관리 비밀번호</h2><p id="gateMsg" style="color:#5a6b60">비밀번호를 입력하세요</p><input id="gatePw" type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:14px;font-size:20px;border:1px solid #b9d8c5;border-radius:12px;text-align:center"><button id="gatePasskey" type="button" style="width:100%;margin-top:12px;padding:16px;font-size:20px;font-weight:900;background:#fff;color:#174b36;border:2px solid #174b36;border-radius:14px">🔑 패스키 · Face ID</button><button id="gateBtn" type="button" style="width:100%;margin-top:12px;padding:16px;font-size:20px;font-weight:900;background:#174b36;color:#fff;border:0;border-radius:14px">열기</button></div></div>
 <script>
 (function(){var KEY='sonamu-accounts-board-pw';var gate=document.getElementById('boardGate'),msg=document.getElementById('gateMsg'),pw=document.getElementById('gatePw');
 if(!localStorage.getItem(KEY))msg.textContent='처음입니다. 사용할 비밀번호를 설정하세요';
@@ -106,6 +106,19 @@ async function open(){var v=pw.value;if(!v)return;var h=await hash(v);var saved=
 if(!saved){localStorage.setItem(KEY,h);gate.remove();return}
 if(h===saved){gate.remove()}else{msg.textContent='비밀번호가 틀렸습니다';pw.value=''}}
 document.getElementById('gateBtn').addEventListener('click',open);
+
+document.getElementById('gatePasskey').addEventListener('click',async function(){
+try{
+var savedId=localStorage.getItem('sonamu-accounts-passkey-id');
+if(!savedId){
+var cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'SonamuTown',id:location.hostname},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'sonamutown-admin',displayName:'SonamuTown Admin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+localStorage.setItem('sonamu-accounts-passkey-id',btoa(String.fromCharCode.apply(null,new Uint8Array(cred.rawId))));
+gate.remove();return}
+var raw=Uint8Array.from(atob(savedId),function(c){return c.charCodeAt(0)});
+await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:raw}],userVerification:'required',timeout:60000}});
+gate.remove();
+}catch(e){msg.textContent='패스키 확인이 취소됐거나 이 기기에서 쓸 수 없습니다. 비밀번호로 열어 주세요.'}
+});
 pw.addEventListener('keydown',function(e){if(e.key==='Enter')open()});
 })();
 </script></body>
