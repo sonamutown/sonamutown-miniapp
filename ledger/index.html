@@ -13,7 +13,7 @@ button.main{width:100%;margin-top:16px;padding:16px;font-size:20px;font-weight:9
 <h1>가계부 리스트</h1>
 <div class="tabs" id="tabs"></div>
 <div class="card form">
-<div class="row"><div><label>년도</label><select id="fYear"></select></div><div><label>월</label><select id="fMonth"></select></div></div>
+<div class="row"><div><label>년도</label><select id="fYear"></select></div><div><label>월</label><select id="fMonth"></select></div><div><label>일</label><select id="fDay"></select></div></div>
 <label>국가</label><select id="fCountry"></select>
 <label>식당 이름</label><input id="fPlace" placeholder="예: MI SO"><label>지역</label><input id="fRegion" placeholder="예: Chennai Oragadam"><label>항목</label><input id="fItem" placeholder="예: 식비, 교통, 숙소">
 <div class="row"><div><label>수입</label><input id="fIn" inputmode="decimal" placeholder="0"></div><div><label>지출</label><input id="fOut" inputmode="decimal" placeholder="0"></div></div>
@@ -33,22 +33,22 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 const now=new Date();
 for(let y=now.getFullYear()+1;y>=2024;y--)$('fYear').innerHTML+='<option>'+y+'</option>';
 for(let m=1;m<=12;m++)$('fMonth').innerHTML+='<option value="'+m+'">'+m+'월</option>';
-$('fYear').value=now.getFullYear();$('fMonth').value=now.getMonth()+1;
+for(let d=1;d<=31;d++)$('fDay').innerHTML+='<option value="'+d+'">'+d+'일</option>';$('fYear').value=now.getFullYear();$('fMonth').value=now.getMonth()+1;$('fDay').value=now.getDate();
 COUNTRIES.forEach(c=>{$('fCountry').innerHTML+='<option>'+c+'</option>'});
 function renderTabs(){$('tabs').innerHTML=COUNTRIES.map(c=>'<button type="button" class="'+(c===cur?'on':'')+'" data-c="'+c+'">'+c+'</button>').join('');
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.c;$('fCountry').value=cur;renderTabs();render()})}
 function fmt(n){return Number(n||0).toLocaleString()}
-function render(){const list=rows.filter(r=>r.country===cur);
+function render(){const list=rows.filter(r=>r.country===cur).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 let ti=0,to=0;list.forEach(r=>{ti+=Number(r.income||0);to+=Number(r.expense||0)});
 $('total').textContent=cur+' · 수입 '+fmt(ti)+' · 지출 '+fmt(to)+' · 잔액 '+fmt(ti-to)+' · '+list.length+'건';
 $('tbody').innerHTML=list.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.country)+'</td><td class="left">'+esc(r.item)+'</td><td>'+fmt(r.income)+'</td><td>'+fmt(r.expense)+'</td><td class="left">'+esc(r.memo)+'</td><td><button type="button" data-edit="'+r.id+'">수정</button> <button type="button" data-del="'+r.id+'">삭제</button></td></tr>').join('')||'<tr><td colspan="9">아직 등록된 가계부가 없습니다</td></tr>';
 document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('삭제할까요?'))return;const r=await sb.from('posts').delete().eq('id',b.dataset.del).select();if(r.error){$('status').textContent=r.error.message;return}load()});
-document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>String(x.id)===b.dataset.edit);if(!r)return;editId=r.id;const p=String(r.date).split('-');$('fYear').value=p[0];$('fMonth').value=Number(p[1]);$('fCountry').value=r.country;$('fPlace').value=r.place||'';$('fRegion').value=r.region||'';$('fItem').value=r.item||'';$('fIn').value=r.income||'';$('fOut').value=r.expense||'';$('fMemo').value=r.memo||'';$('saveBtn').textContent='수정 저장';window.scrollTo(0,0)});}
+document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>String(x.id)===b.dataset.edit);if(!r)return;editId=r.id;const p=String(r.date).split('-');$('fYear').value=p[0];$('fMonth').value=Number(p[1]);$('fDay').value=Number(p[2]||1);$('fCountry').value=r.country;$('fPlace').value=r.place||'';$('fRegion').value=r.region||'';$('fItem').value=r.item||'';$('fIn').value=r.income||'';$('fOut').value=r.expense||'';$('fMemo').value=r.memo||'';$('saveBtn').textContent='수정 저장';window.scrollTo(0,0)});}
 async function load(){const r=await sb.from('posts').select('*').eq('category','accounts-qa').order('created_at',{ascending:false}).limit(1000);
 if(r.error){$('status').textContent=r.error.message;return}
 rows=(r.data||[]).map(p=>{try{const o=JSON.parse(p.body);return o&&o.kind==='ledger'?Object.assign({id:p.id},o):null}catch(e){return null}}).filter(Boolean);
 $('status').textContent='';render()}
-$('saveBtn').onclick=async()=>{const rec={kind:'ledger',date:$('fYear').value+'-'+String($('fMonth').value).padStart(2,'0'),country:$('fCountry').value,place:$('fPlace').value.trim(),region:$('fRegion').value.trim(),item:$('fItem').value.trim(),income:Number($('fIn').value)||0,expense:Number($('fOut').value)||0,memo:$('fMemo').value.trim()};
+$('saveBtn').onclick=async()=>{const rec={kind:'ledger',date:$('fYear').value+'-'+String($('fMonth').value).padStart(2,'0')+'-'+String($('fDay').value).padStart(2,'0'),country:$('fCountry').value,place:$('fPlace').value.trim(),region:$('fRegion').value.trim(),item:$('fItem').value.trim(),income:Number($('fIn').value)||0,expense:Number($('fOut').value)||0,memo:$('fMemo').value.trim()};
 if(!rec.item){$('status').textContent='항목을 입력하세요';return}
 let r;if(editId){r=await sb.from('posts').update({body:JSON.stringify(rec)}).eq('id',editId).select()}else{r=await sb.from('posts').insert({category:'accounts-qa',title:'ledger',body:JSON.stringify(rec)}).select()}
 if(r.error){$('status').textContent=r.error.message;return}
