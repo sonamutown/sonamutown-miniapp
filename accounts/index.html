@@ -36,14 +36,14 @@ th:nth-child(3),td:nth-child(3){position:sticky;left:0;background:#fff;z-index:2
 <h1>Account Management<br>계정관리 리스트</h1>
 <p class="tag">Admin only · 관리자 전용 — Free Global Korean Learning Community · 글로벌 무료 한국어 학습 커뮤니티</p>
 <input class="search" id="selfSearch" type="search" placeholder="Search year-month, name, memo / 년-월·이름·비고 검색" aria-label="Search self care / 계정관리 검색">
-<div class="ym-row"><select id="filterYear" aria-label="Filter year / 년도 선택"><option value="">All years / 년도 전체</option></select><select id="filterMonth" aria-label="Filter month / 월 선택"><option value="">All months / 월 전체</option></select><select id="filterItem" aria-label="Filter name / 이름 선택"><option value="">All names / 이름 전체</option><option>Toma</option><option>Karen</option><option>Anna</option><option>Angela</option><option>Others</option></select></div>
+<div class="ym-row"><select id="filterYear" aria-label="Filter year / 년도 선택"><option value="">All years / 년도 전체</option></select><select id="filterMonth" aria-label="Filter month / 월 선택"><option value="">All months / 월 전체</option></select><select id="filterItem" aria-label="Filter name / 이름 선택"><option value="">All names / 이름 전체</option><option>Toma</option><option>Karen</option><option>Anna</option><option>Angela</option><option>Family</option></select></div>
 <p id="selfSearchCount" aria-live="polite"></p>
 <p id="selfSearchEmpty">No matching records / 검색 결과가 없습니다</p>
 <section class="card form" id="selfFormCard"><h2 style="margin-top:0">Add a Record<br>계정관리 직접 등록</h2><p id="selfAuth">Checking login / 로그인 확인 중</p>
 <label>Year · Month / 년도 · 월 선택</label><div class="ym-row" style="margin:4px 0 0"><select id="sfYear" aria-label="Year / 년도 선택"></select><select id="sfMonth" aria-label="Month / 월 선택"></select></div>
 <label>Site Name / 사이트 이름<input id="sfSite" type="text"></label>
 <label>Address · URL / 주소<input id="sfAddress" type="url" placeholder="https://" value="https://"></label>
-<label>Name / 이름<select id="sfItem" aria-label="Name / 이름 선택"><option selected>Toma</option><option>Karen</option><option>Anna</option><option>Angela</option><option>Others</option></select></label>
+<label>Name / 이름<select id="sfItem" aria-label="Name / 이름 선택"><option selected>Toma</option><option>Karen</option><option>Anna</option><option>Angela</option><option>Family</option></select></label>
 <label>비고 *<textarea id="sfMemo" rows="3" placeholder="Memo (line breaks OK) / 메모를 적어 주세요 (줄바꿈 가능)"></textarea></label>
 <button id="sfSubmit" type="button">Register / 등록하기</button><button id="cancelEdit" type="button" style="display:none;background:#68766e">Cancel edit / 수정 취소</button><p id="selfStatus" aria-live="polite"></p></section>
 <h2>Account Management<br>계정관리 목록</h2><button id="encryptAll" type="button" style="padding:12px 16px;border:2px solid #174b36;border-radius:12px;background:#fff;color:#174b36;font-weight:900">🔒 기존 비고 모두 암호화</button><p id="encStatus" style="color:#68766e;font-weight:700"></p>
