@@ -97,5 +97,16 @@ btn.addEventListener('click',async function(){
 filterYear.addEventListener('change',run);filterMonth.addEventListener('change',run);filterItem.addEventListener('change',run);input.addEventListener('input',run);run();checkAuth();load();
 })();
 </script>
-</body>
+<div id="boardGate" style="position:fixed;inset:0;background:#fbfaf6;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px"><div style="max-width:360px;width:100%;background:#fff;border:1px solid #d8e6dc;border-radius:20px;padding:24px;text-align:center"><h2 style="color:#174b36;margin-top:0">계정관리 비밀번호</h2><p id="gateMsg" style="color:#5a6b60">비밀번호를 입력하세요</p><input id="gatePw" type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:14px;font-size:20px;border:1px solid #b9d8c5;border-radius:12px;text-align:center"><button id="gateBtn" type="button" style="width:100%;margin-top:12px;padding:16px;font-size:20px;font-weight:900;background:#174b36;color:#fff;border:0;border-radius:14px">열기</button></div></div>
+<script>
+(function(){var KEY='sonamu-accounts-board-pw';var gate=document.getElementById('boardGate'),msg=document.getElementById('gateMsg'),pw=document.getElementById('gatePw');
+if(!localStorage.getItem(KEY))msg.textContent='처음입니다. 사용할 비밀번호를 설정하세요';
+async function hash(v){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+async function open(){var v=pw.value;if(!v)return;var h=await hash(v);var saved=localStorage.getItem(KEY);
+if(!saved){localStorage.setItem(KEY,h);gate.remove();return}
+if(h===saved){gate.remove()}else{msg.textContent='비밀번호가 틀렸습니다';pw.value=''}}
+document.getElementById('gateBtn').addEventListener('click',open);
+pw.addEventListener('keydown',function(e){if(e.key==='Enter')open()});
+})();
+</script></body>
 </html>
