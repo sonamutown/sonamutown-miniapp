@@ -50,7 +50,7 @@ rows=(r.data||[]).map(p=>{try{const o=JSON.parse(p.body);return o&&o.kind==='led
 $('status').textContent='';render()}
 $('saveBtn').onclick=async()=>{const rec={kind:'ledger',date:$('fYear').value+'-'+String($('fMonth').value).padStart(2,'0')+'-'+String($('fDay').value).padStart(2,'0'),country:$('fCountry').value,place:$('fPlace').value.trim(),region:$('fRegion').value.trim(),item:$('fItem').value.trim(),income:Number($('fIn').value)||0,expense:Number($('fOut').value)||0,memo:$('fMemo').value.trim()};
 if(!rec.item){$('status').textContent='항목을 입력하세요';return}
-let r;if(editId){r=await sb.from('posts').update({body:JSON.stringify(rec)}).eq('id',editId).select()}else{r=await sb.from('posts').insert({category:'accounts-qa',title:'ledger',body:JSON.stringify(rec)}).select()}
+let r;if(editId){r=await sb.from('posts').update({body:JSON.stringify(rec)}).eq('id',editId).select()}else{r=await sb.from('posts').insert({category:'accounts-qa',body:JSON.stringify(rec)}).select()}
 if(r.error){$('status').textContent=r.error.message;return}
 editId=null;$('saveBtn').textContent='등록';$('fPlace').value='';$('fRegion').value='';$('fItem').value='';$('fIn').value='';$('fOut').value='';$('fMemo').value='';cur=rec.country;renderTabs();load()};
 (async()=>{const u=await sb.auth.getUser();if(!u.data||!u.data.user){$('status').textContent='관리자 로그인이 필요합니다';return}
