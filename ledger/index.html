@@ -21,6 +21,7 @@ button.main{width:100%;margin-top:16px;padding:16px;font-size:20px;font-weight:9
 <button class="main" id="saveBtn" type="button">등록</button>
 <p class="status" id="status">로그인 확인 중…</p>
 </div>
+<div class="card form"><label>검색 · 년도</label><select id="qYear"><option value="">전체 년도</option></select><label>월</label><select id="qMonth"><option value="">전체 월</option></select><label>일</label><select id="qDay"><option value="">전체 일</option></select></div>
 <p class="total" id="total"></p>
 <div class="wrap"><table><thead><tr><th>날짜</th><th>국가</th><th>식당 이름</th><th>지역</th><th>위치</th><th>항목</th><th>수입</th><th>지출</th><th>비고</th><th>관리</th></tr></thead><tbody id="tbody"></tbody></table></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -38,7 +39,7 @@ COUNTRIES.forEach(c=>{$('fCountry').innerHTML+='<option>'+c+'</option>'});
 function renderTabs(){$('tabs').innerHTML=['전체'].concat(COUNTRIES).map(c=>'<button type="button" class="'+(c===cur?'on':'')+'" data-c="'+c+'">'+c+'</button>').join('');
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.c;if(cur!=='전체')$('fCountry').value=cur;renderTabs();render()})}
 function fmt(n){return Number(n||0).toLocaleString()}
-function render(){const list=rows.filter(r=>cur==='전체'||r.country===cur).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+function render(){const list=rows.filter(r=>(cur==='전체'||r.country===cur)&&(!$('qYear').value||String(r.date).startsWith($('qYear').value))&&(!$('qMonth').value||String(r.date).slice(5,7)===$('qMonth').value)&&(!$('qDay').value||String(r.date).slice(8,10)===$('qDay').value)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 let ti=0,to=0;list.forEach(r=>{ti+=Number(r.income||0);to+=Number(r.expense||0)});
 $('total').textContent=cur+' · 수입 '+fmt(ti)+' · 지출 '+fmt(to)+' · 잔액 '+fmt(ti-to)+' · '+list.length+'건';
 $('tbody').innerHTML=list.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.country)+'</td><td class="left">'+esc(r.place)+'</td><td class="left">'+esc(r.region)+'</td><td>'+(r.map?'<a href="'+esc(r.map)+'" target="_blank" rel="noopener">📍지도</a>':(r.place?'<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((r.place||'')+' '+(r.region||''))+'" target="_blank" rel="noopener">📍지도</a>':''))+'</td><td class="left">'+esc(r.item)+'</td><td>'+fmt(r.income)+'</td><td>'+fmt(r.expense)+'</td><td class="left">'+esc(r.memo)+'</td><td><button type="button" data-edit="'+r.id+'">수정</button> <button type="button" data-del="'+r.id+'">삭제</button></td></tr>').join('')||'<tr><td colspan="9">아직 등록된 가계부가 없습니다</td></tr>';
@@ -56,5 +57,9 @@ editId=null;$('saveBtn').textContent='등록';$('fPlace').value='';$('fRegion').
 (async()=>{const u=await sb.auth.getUser();if(!u.data||!u.data.user){$('status').textContent='관리자 로그인이 필요합니다';return}
 me=u.data.user;const p=await sb.from('profiles').select('*').eq('id',u.data.user.id).single();
 profile=p.data;if(!p.data||p.data.is_admin!==true){$('status').textContent='관리자만 등록할 수 있습니다';return}
+for(let y=now.getFullYear()+1;y>=2024;y--)$('qYear').innerHTML+='<option>'+y+'</option>';
+for(let m=1;m<=12;m++)$('qMonth').innerHTML+='<option value="'+String(m).padStart(2,'0')+'">'+m+'월</option>';
+for(let d=1;d<=31;d++)$('qDay').innerHTML+='<option value="'+String(d).padStart(2,'0')+'">'+d+'일</option>';
+['qYear','qMonth','qDay'].forEach(id=>$(id).onchange=render);
 renderTabs();load()})();
 </script></body></html>
