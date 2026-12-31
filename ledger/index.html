@@ -15,19 +15,19 @@ button.main{width:100%;margin-top:16px;padding:16px;font-size:20px;font-weight:9
 <div class="card form">
 <div class="row"><div><label>년도</label><select id="fYear"></select></div><div><label>월</label><select id="fMonth"></select></div><div><label>일</label><select id="fDay"></select></div></div>
 <label>국가</label><select id="fCountry"></select>
-<label>식당 이름</label><input id="fPlace" placeholder="예: MI SO"><label>지역</label><input id="fRegion" placeholder="예: Chennai Oragadam"><label>항목</label><input id="fItem" placeholder="예: 식비, 교통, 숙소">
+<label>식당 이름</label><input id="fPlace" placeholder="예: MI SO"><label>지역</label><input id="fRegion" placeholder="예: Chennai Oragadam"><label>구글맵 주소</label><input id="fMap" placeholder="https://maps.app.goo.gl/..."><label>항목</label><input id="fItem" placeholder="예: 식비, 교통, 숙소">
 <div class="row"><div><label>수입</label><input id="fIn" inputmode="decimal" placeholder="0"></div><div><label>지출</label><input id="fOut" inputmode="decimal" placeholder="0"></div></div>
 <label>비고</label><textarea id="fMemo" rows="2"></textarea>
 <button class="main" id="saveBtn" type="button">등록</button>
 <p class="status" id="status">로그인 확인 중…</p>
 </div>
 <p class="total" id="total"></p>
-<div class="wrap"><table><thead><tr><th>날짜</th><th>국가</th><th>식당 이름</th><th>지역</th><th>항목</th><th>수입</th><th>지출</th><th>비고</th><th>관리</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<div class="wrap"><table><thead><tr><th>날짜</th><th>국가</th><th>식당 이름</th><th>지역</th><th>구글맵</th><th>항목</th><th>수입</th><th>지출</th><th>비고</th><th>관리</th></tr></thead><tbody id="tbody"></tbody></table></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const sb=supabase.createClient('https://wgtpxscigblediugqqtq.supabase.co','sb_publishable_WT9OZ9m8kCTErjpsRI5twg_QVrM0T5a');
 const COUNTRIES=['미국','중국','인도','일본','한국'];
-let cur='전체',rows=[],editId=null;
+let me=null,profile=null;let cur='전체',rows=[],editId=null;
 const $=id=>document.getElementById(id);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const now=new Date();
@@ -41,20 +41,20 @@ function fmt(n){return Number(n||0).toLocaleString()}
 function render(){const list=rows.filter(r=>cur==='전체'||r.country===cur).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 let ti=0,to=0;list.forEach(r=>{ti+=Number(r.income||0);to+=Number(r.expense||0)});
 $('total').textContent=cur+' · 수입 '+fmt(ti)+' · 지출 '+fmt(to)+' · 잔액 '+fmt(ti-to)+' · '+list.length+'건';
-$('tbody').innerHTML=list.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.country)+'</td><td class="left">'+esc(r.item)+'</td><td>'+fmt(r.income)+'</td><td>'+fmt(r.expense)+'</td><td class="left">'+esc(r.memo)+'</td><td><button type="button" data-edit="'+r.id+'">수정</button> <button type="button" data-del="'+r.id+'">삭제</button></td></tr>').join('')||'<tr><td colspan="9">아직 등록된 가계부가 없습니다</td></tr>';
+$('tbody').innerHTML=list.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.country)+'</td><td class="left">'+esc(r.place)+'</td><td class="left">'+esc(r.region)+'</td><td>'+(r.map?'<a href="'+esc(r.map)+'" target="_blank" rel="noopener">📍지도</a>':(r.place?'<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((r.place||'')+' '+(r.region||''))+'" target="_blank" rel="noopener">📍지도</a>':''))+'</td><td class="left">'+esc(r.item)+'</td><td>'+fmt(r.income)+'</td><td>'+fmt(r.expense)+'</td><td class="left">'+esc(r.memo)+'</td><td><button type="button" data-edit="'+r.id+'">수정</button> <button type="button" data-del="'+r.id+'">삭제</button></td></tr>').join('')||'<tr><td colspan="9">아직 등록된 가계부가 없습니다</td></tr>';
 document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('삭제할까요?'))return;const r=await sb.from('posts').delete().eq('id',b.dataset.del).select();if(r.error){$('status').textContent=r.error.message;return}load()});
-document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>String(x.id)===b.dataset.edit);if(!r)return;editId=r.id;const p=String(r.date).split('-');$('fYear').value=p[0];$('fMonth').value=Number(p[1]);$('fDay').value=Number(p[2]||1);$('fCountry').value=r.country;$('fPlace').value=r.place||'';$('fRegion').value=r.region||'';$('fItem').value=r.item||'';$('fIn').value=r.income||'';$('fOut').value=r.expense||'';$('fMemo').value=r.memo||'';$('saveBtn').textContent='수정 저장';window.scrollTo(0,0)});}
+document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>String(x.id)===b.dataset.edit);if(!r)return;editId=r.id;const p=String(r.date).split('-');$('fYear').value=p[0];$('fMonth').value=Number(p[1]);$('fDay').value=Number(p[2]||1);$('fCountry').value=r.country;$('fPlace').value=r.place||'';$('fRegion').value=r.region||'';$('fMap').value=r.map||'';$('fItem').value=r.item||'';$('fIn').value=r.income||'';$('fOut').value=r.expense||'';$('fMemo').value=r.memo||'';$('saveBtn').textContent='수정 저장';window.scrollTo(0,0)});}
 async function load(){const r=await sb.from('posts').select('*').eq('category','accounts-qa').order('created_at',{ascending:false}).limit(1000);
 if(r.error){$('status').textContent=r.error.message;return}
 rows=(r.data||[]).map(p=>{try{const o=JSON.parse(p.body);return o&&o.kind==='ledger'?Object.assign({id:p.id},o):null}catch(e){return null}}).filter(Boolean);
 $('status').textContent='';render()}
-$('saveBtn').onclick=async()=>{const rec={kind:'ledger',date:$('fYear').value+'-'+String($('fMonth').value).padStart(2,'0')+'-'+String($('fDay').value).padStart(2,'0'),country:$('fCountry').value,place:$('fPlace').value.trim(),region:$('fRegion').value.trim(),item:$('fItem').value.trim(),income:Number($('fIn').value)||0,expense:Number($('fOut').value)||0,memo:$('fMemo').value.trim()};
+$('saveBtn').onclick=async()=>{const rec={kind:'ledger',date:$('fYear').value+'-'+String($('fMonth').value).padStart(2,'0')+'-'+String($('fDay').value).padStart(2,'0'),country:$('fCountry').value,place:$('fPlace').value.trim(),region:$('fRegion').value.trim(),map:$('fMap').value.trim(),item:$('fItem').value.trim(),income:Number($('fIn').value)||0,expense:Number($('fOut').value)||0,memo:$('fMemo').value.trim()};
 if(!rec.item){$('status').textContent='항목을 입력하세요';return}
-let r;if(editId){r=await sb.from('posts').update({body:JSON.stringify(rec)}).eq('id',editId).select()}else{r=await sb.from('posts').insert({category:'accounts-qa',body:JSON.stringify(rec)}).select()}
+let r;if(editId){r=await sb.from('posts').update({body:JSON.stringify(rec)}).eq('id',editId).select()}else{r=await sb.from('posts').insert({category:'accounts-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Member',country:(profile&&profile.country)||'Global',body:JSON.stringify(rec)}).select()}
 if(r.error){$('status').textContent=r.error.message;return}
-editId=null;$('saveBtn').textContent='등록';$('fPlace').value='';$('fRegion').value='';$('fItem').value='';$('fIn').value='';$('fOut').value='';$('fMemo').value='';cur=rec.country;renderTabs();load()};
+editId=null;$('saveBtn').textContent='등록';$('fPlace').value='';$('fRegion').value='';$('fMap').value='';$('fItem').value='';$('fIn').value='';$('fOut').value='';$('fMemo').value='';cur=rec.country;renderTabs();load()};
 (async()=>{const u=await sb.auth.getUser();if(!u.data||!u.data.user){$('status').textContent='관리자 로그인이 필요합니다';return}
-const p=await sb.from('profiles').select('is_admin').eq('id',u.data.user.id).single();
-if(!p.data||p.data.is_admin!==true){$('status').textContent='관리자만 등록할 수 있습니다';return}
+me=u.data.user;const p=await sb.from('profiles').select('*').eq('id',u.data.user.id).single();
+profile=p.data;if(!p.data||p.data.is_admin!==true){$('status').textContent='관리자만 등록할 수 있습니다';return}
 renderTabs();load()})();
 </script></body></html>
