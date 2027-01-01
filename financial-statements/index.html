@@ -556,6 +556,15 @@ select.inp { appearance: none; -webkit-appearance: none; padding-right: 34px; te
 .hero .fs-num-input{background:rgb(255 255 255/.18);color:#fff}
 .hero .fs-num-input:focus{outline-color:#fff;background:rgb(255 255 255/.25)}
 td.num .fs-num-input{width:9.5em}
+
+.fs-search{display:flex;flex-direction:column;gap:8px;background:var(--card);border-radius:var(--radius-item);padding:10px 12px}
+.fs-search-row{display:flex;gap:8px;align-items:center}
+.fs-search input{flex:1;min-width:0;min-height:44px;border:0;border-radius:var(--radius-item);background:var(--fill);color:var(--text);padding:0 12px;font-size:16px;outline:none}
+.fs-search input:focus{outline:2px solid var(--key);outline-offset:-2px}
+.fs-search-results{display:flex;flex-direction:column;gap:6px}
+.fs-search-result{appearance:none;border:0;background:var(--fill);color:var(--text);border-radius:var(--radius-item);min-height:44px;padding:10px 12px;text-align:left;cursor:pointer;font-size:14px;line-height:1.4}
+.fs-search-result b{display:block;font-size:14.5px}
+.fs-search-result span{color:var(--quiet);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -612,6 +621,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
 
 <main class="wrap">
   <div class="fs-edit-bar"><span>모든 숫자 눌러 수정 · 수정하면 서버 저장</span><button type="button" id="fs-reset-nums">수정값 초기화</button></div>
+  <div class="fs-search"><div class="fs-search-row"><input id="fs-search-input" type="search" placeholder="검색: 전표·대학·계정과목·년도·숫자" autocomplete="off" aria-label="재무제표 검색"></div><div class="fs-search-results" id="fs-search-results" hidden></div></div>
   <nav class="tabs" role="tablist" aria-label="화면 선택">
     <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-summary" id="tab-summary" data-tab="summary">요약</button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-journal" id="tab-journal" data-tab="journal">거래입력</button>
@@ -3409,6 +3419,54 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     }).observe(main, { childList: true, subtree: true });
   }
 
+
+  /* ---------- 검색 ---------- */
+  function fsSearch(q) {
+    q = String(q || "").trim().toLowerCase();
+    var box = byId("fs-search-results");
+    if (!box) return;
+    if (!q) { box.hidden = true; box.innerHTML = ""; return; }
+    var out = [];
+    function hit(text) { return String(text || "").toLowerCase().indexOf(q) !== -1; }
+    listVouchers().slice().reverse().forEach(function (v) {
+      var lines = v.lines.map(function (l) { var a = acctByCode[l.acct]; return (a ? a.code + " " + a.name : l.acct) + " " + fmt(l.amount); }).join(" · ");
+      var text = [v.date, v.no, v.desc, v.party, v.cat, v.memo, lines].join(" ");
+      if (hit(text)) out.push({ kind: "voucher", id: v.id, title: (v.date || "") + " " + (v.desc || "(내용 없음)"), sub: "전표 · " + (v.no || "") + " · " + lines });
+    });
+    listUnis().forEach(function (u) {
+      var text = [u.name, u.memo, u.settle, fmt(u.expected), fmt(u.confirmed)].join(" ");
+      if (hit(text)) out.push({ kind: "uni", id: u.id, title: u.name, sub: "대학·정산 · 예상 " + fmt(u.expected) + "명 · 확정 " + fmt(u.confirmed) + "명" });
+    });
+    ACCOUNTS.forEach(function (a) {
+      if (hit(a.code + " " + a.name + " " + a.type + " " + a.cls)) out.push({ kind: "stmt", id: a.code, title: a.code + " " + a.name, sub: "계정과목 · " + a.type + " · " + a.cls });
+    });
+    [2029, 2028, 2027].forEach(function (y) {
+      if (hit(String(y) + " 년도별 재무제표")) out.push({ kind: "years", id: String(y), title: y + "년 재무제표", sub: "년도별 탭" });
+    });
+    [["summary","요약"],["journal","거래입력 전표"],["stmt","재무제표 손익계산서 재무상태표 현금흐름표"],["years","년도별"],["sim","시뮬레이터 매출 운영비"],["uni","대학 정산"],["snap","스냅샷"]].forEach(function (t) {
+      if (hit(t[1])) out.push({ kind: "tab", id: t[0], title: t[1].split(" ")[0], sub: "탭으로 이동" });
+    });
+    out = out.slice(0, 30);
+    box.hidden = false;
+    box.innerHTML = out.length
+      ? out.map(function (r, i) { return '<button type="button" class="fs-search-result" data-i="' + i + '"><b>' + esc(r.title) + '</b><span>' + esc(r.sub) + '</span></button>'; }).join("")
+      : '<div class="foot-note">검색 결과가 없습니다.</div>';
+    var btns = box.querySelectorAll(".fs-search-result");
+    for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", function () {
+      var r = out[Number(this.getAttribute("data-i"))];
+      if (!r) return;
+      if (r.kind === "voucher") { setTab("journal"); openVoucherSheet(r.id); }
+      else if (r.kind === "uni") { setTab("uni"); openUniSheet(r.id); }
+      else if (r.kind === "years") setTab("years");
+      else if (r.kind === "stmt") setTab("stmt");
+      else setTab(r.id);
+    });
+  }
+  function bindFsSearch() {
+    var inp = byId("fs-search-input");
+    if (inp) inp.addEventListener("input", function () { fsSearch(inp.value); });
+  }
+
   /* ---------- 탭 · 초기화 ---------- */
   function renderTab() {
     if (state.tab === "summary") {
@@ -3466,6 +3524,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     byId("text-back").addEventListener("click", function (ev) { if (ev && ev.target === this) closeTextSheet(); });
     var fsReset = byId("fs-reset-nums");
     if (fsReset) fsReset.addEventListener("click", function () { lsDel(FS_OV_KEY); showToast("숫자 수정값을 초기화했어요"); renderTab(); });
+    bindFsSearch();
     watchEditableNumbers();
     setTab(state.tab);
   }
