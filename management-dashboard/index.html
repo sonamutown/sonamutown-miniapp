@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SonamuTown Management Dashboard · 소나무타운 경영 대시보드 | SonamuTown 소나무타운</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico">
+<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:980px;margin:0 auto;padding:20px 20px 110px;line-height:1.7;color:#203129;background:#fbfaf6}h1{color:#174b36}.card{background:#fff;border:1px solid #dce8df;border-radius:20px;padding:18px;margin:16px 0}input,textarea,select{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px;background:#fff}button{width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.muted{color:#68766e}a{color:#1f8a57;font-weight:900}.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #dce8df;border-radius:12px}table{min-width:920px;border-collapse:collapse;background:#fff}td,th{border:1px solid #dce8df;padding:10px 12px;text-align:left;vertical-align:top;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;line-height:1.45;min-width:120px}th{background:#eaf3ed;color:#174b36}.rowEdit,.rowDel{width:auto;padding:6px 10px;border:1px solid #b9d8c5;border-radius:10px;background:#fff;color:#203129;font-weight:700}.rowDel{color:#b3261e}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid{grid-template-columns:1fr}}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tab{width:auto;padding:10px 14px;background:#68766e}.tab.on{background:#174b36}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{background:#eaf3ed;border-radius:14px;padding:12px}.stat b{display:block;font-size:22px;color:#174b36}label{display:block;margin:8px 0}</style></head>
+<body>
+<div id="gate" style="position:fixed;inset:0;background:#fbfaf6;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px"><div style="max-width:360px;width:100%;background:#fff;border:1px solid #d8e6dc;border-radius:20px;padding:24px;text-align:center"><h2 style="color:#174b36;margin-top:0">관리자 비밀번호</h2><p id="gateMsg" style="color:#5a6b60">관리자 비밀번호를 입력하세요</p><input id="gatePw" type="password" autocomplete="current-password" style="text-align:center;font-size:20px"><button id="gatePasskey" type="button" style="margin-top:12px;background:#fff;color:#174b36;border:2px solid #174b36">🔑 패스키 · Face ID</button><button id="gateBtn" type="button" style="margin-top:12px">열기</button><p id="sync" class="muted">서버 확인 중…</p></div></div>
+<h1>SonamuTown Management Dashboard<br>소나무타운 경영 대시보드</h1>
+<p class="muted">Admin only · 관리자 전용 · Supabase business tables · 비즈니스 테이블 10개 · English / 한글</p>
+<section class="card"><h2>Summary · 요약</h2><div class="stats" id="stats"></div><p class="muted" id="summaryNote">학생별 수익 · 국가별 실적 · 대학별 실적 · 월별 손익은 아래 표에서 확인합니다.</p></section>
+<div class="tabs" id="tabs"></div>
+<section class="card" id="boardCard">
+<h2 id="boardTitle"></h2>
+<input id="boardSearch" type="search" placeholder="Search · 검색">
+<p class="muted" id="boardCount"></p>
+<h3 id="formTitle">Register · 등록하기</h3>
+<div class="grid" id="formFields"></div>
+<button id="submitBtn" type="button" style="margin-top:12px">Register · 등록하기</button>
+<button id="cancelBtn" type="button" style="margin-top:8px;background:#68766e;display:none">Cancel edit · 수정 취소</button>
+<p id="boardStatus" class="muted" aria-live="polite"></p>
+<div class="table-wrap"><table><thead id="boardHead"></thead><tbody id="boardRows"></tbody></table></div>
+<p id="boardEmpty" class="muted" style="display:none">No records / 글이 없습니다</p>
+</section>
+<p><a href="/admin-invest/">← 사업·BIZ</a> · <a href="/financial-statements/">재무제표</a></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var sb=window.supabase.createClient('https://wgtpxscigblediugqqtq.supabase.co','sb_publishable_WT9OZ9m8kCTErjpsRI5twg_QVrM0T5a');
+var me=null,profile=null,current='students',editId=null,cache={};
+var TABLES={
+students:{label:'Students · 학생',fields:[['full_name','Name · 이름','text',1],['email','Email · 이메일','email'],['phone','Phone · 전화','text'],['country','Country · 국가','text'],['status','Status · 상태','text'],['notes','Notes · 메모','textarea']]},
+university_partners:{label:'Universities · 대학',fields:[['name','Name · 대학명','text',1],['country','Country · 국가','text'],['city','City · 도시','text'],['status','Status · 상태','text'],['notes','Notes · 메모','textarea']]},
+applications:{label:'Applications · 지원',fields:[['student_id','Student · 학생','student'],['university_partner_id','University · 대학','university'],['status','Status · 상태','text'],['notes','Notes · 메모','textarea']]},
+student_contracts:{label:'Contracts · 계약',fields:[['student_id','Student · 학생','student'],['amount','Amount · 금액','number'],['currency','Currency · 통화','text'],['status','Status · 상태','text']]},
+commission_records:{label:'Commissions · 수수료',fields:[['student_id','Student · 학생','student'],['amount','Amount · 금액','number'],['currency','Currency · 통화','text'],['status','Status · 상태','text']]},
+invoices:{label:'Invoices · 청구서',fields:[['student_id','Student · 학생','student'],['amount','Amount · 금액','number'],['currency','Currency · 통화','text'],['status','Status · 상태','text']]},
+expenses:{label:'Expenses · 지출',fields:[['category','Category · 분류','text'],['amount','Amount · 금액','number'],['currency','Currency · 통화','text'],['expense_date','Date · 날짜','date']]},
+payments:{label:'Payments · 수금·지급',fields:[['direction','Direction · 구분 in/out','text'],['amount','Amount · 금액','number'],['currency','Currency · 통화','text']]},
+exchange_rates:{label:'Exchange Rates · 환율',fields:[['base_currency','Base · 기준통화','text'],['quote_currency','Quote · 상대통화','text'],['rate','Rate · 환율','number'],['rate_date','Date · 날짜','date']]},
+monthly_financials:{label:'Monthly · 월별 재무',fields:[['year','Year · 년도','number'],['month','Month · 월','number'],['revenue','Revenue · 매출','number'],['expenses_total','Expenses · 비용','number'],['net','Net · 순익','number'],['currency','Currency · 통화','text']]}
+};
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(n){return Number(n||0).toLocaleString()}
+var tabs=document.getElementById('tabs');
+Object.keys(TABLES).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='tab'+(k===current?' on':'');b.textContent=TABLES[k].label;b.dataset.table=k;b.addEventListener('click',function(){current=k;editId=null;renderTabs();renderForm();renderRows();});tabs.appendChild(b);});
+function renderTabs(){tabs.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.table===current)});}
+function optionsFor(kind,sel){var rows=cache[kind==='student'?'students':'university_partners']||[];var h='<option value="">—</option>';rows.forEach(function(r){h+='<option value="'+esc(r.id)+'"'+(r.id===sel?' selected':'')+'>'+esc(r.full_name||r.name||r.id)+'</option>'});return h;}
+function renderForm(values){values=values||{};document.getElementById('boardTitle').textContent=TABLES[current].label+' · 목록·등록·수정·삭제';
+document.getElementById('formFields').innerHTML=TABLES[current].fields.map(function(f){var v=values[f[0]]==null?'':values[f[0]];
+if(f[2]==='textarea')return '<label><b>'+f[1]+'</b><textarea data-field="'+f[0]+'" rows="3">'+esc(v)+'</textarea></label>';
+if(f[2]==='student'||f[2]==='university')return '<label><b>'+f[1]+'</b><select data-field="'+f[0]+'">'+optionsFor(f[2],v)+'</select></label>';
+return '<label><b>'+f[1]+'</b><input data-field="'+f[0]+'" type="'+f[2]+'"'+(f[2]==='number'?' step="any"':'')+' value="'+esc(v)+'"></label>';}).join('');
+document.getElementById('formTitle').textContent=editId?'Edit · 수정하기':'Register · 등록하기';
+document.getElementById('submitBtn').textContent=editId?'Save edit · 수정 저장':'Register · 등록하기';
+document.getElementById('cancelBtn').style.display=editId?'':'none';}
+function nameOf(table,id){var r=(cache[table]||[]).find(function(x){return x.id===id});return r?(r.full_name||r.name||id):(id||'');}
+function renderRows(){var rows=cache[current]||[];var cols=TABLES[current].fields.map(function(f){return f[0]});
+document.getElementById('boardHead').innerHTML='<tr>'+TABLES[current].fields.map(function(f){return '<th>'+f[1]+'</th>'}).join('')+'<th>Manage · 관리</th></tr>';
+var q=document.getElementById('boardSearch').value.trim().toLowerCase(),shown=0;
+document.getElementById('boardRows').innerHTML=rows.map(function(r){var cells=cols.map(function(c){var v=r[c];if(c==='student_id')v=nameOf('students',v);if(c==='university_partner_id')v=nameOf('university_partners',v);return '<td>'+esc(v)+'</td>'}).join('');
+var text=cols.map(function(c){return r[c]||''}).join(' ').toLowerCase();var ok=!q||text.indexOf(q)>-1;if(ok)shown++;
+return '<tr data-id="'+esc(r.id)+'" style="display:'+(ok?'':'none')+'">'+cells+'<td><button type="button" class="rowEdit">Edit · 수정</button> <button type="button" class="rowDel">Delete · 삭제</button></td></tr>';}).join('');
+document.getElementById('boardCount').textContent='All '+rows.length+' · Results '+shown+' / 전체 '+rows.length+'개 · 결과 '+shown+'개';
+document.getElementById('boardEmpty').style.display=shown?'none':'block';}
+function renderStats(){function sum(t,f,cond){return (cache[t]||[]).filter(cond||function(){return true}).reduce(function(a,r){return a+Number(r[f]||0)},0)}
+var mf=(cache.monthly_financials||[]).slice().sort(function(a,b){return (b.year-a.year)||(b.month-a.month)})[0];
+var items=[['Students · 학생',(cache.students||[]).length],['Universities · 대학',(cache.university_partners||[]).length],['Applications · 지원',(cache.applications||[]).length],['Commissions · 수수료',fmt(sum('commission_records','amount'))],['Invoices · 청구',fmt(sum('invoices','amount'))],['Expenses · 지출',fmt(sum('expenses','amount'))],['Payments in · 수금',fmt(sum('payments','amount',function(r){return r.direction!=='out'}))],['Payments out · 지급',fmt(sum('payments','amount',function(r){return r.direction==='out'}))],['Latest net · 최근 월 순익',mf?fmt(mf.net):'—']];
+document.getElementById('stats').innerHTML=items.map(function(i){return '<div class="stat"><span>'+i[0]+'</span><b>'+i[1]+'</b></div>'}).join('');}
+async function loadAll(){var status=document.getElementById('boardStatus');var errors=[];
+for(var k of Object.keys(TABLES)){var r=await sb.from(k).select('*').order('created_at',{ascending:false}).limit(500);if(r.error){errors.push(k+': '+r.error.message);cache[k]=[];}else cache[k]=r.data||[];}
+renderStats();renderForm();renderRows();
+status.textContent=errors.length?('불러오기 오류: '+errors.join(' / ')):'서버에서 불러옴 · 관리자 전용';}
+async function init(){var u=await sb.auth.getUser();me=u.data&&u.data.user;var sync=document.getElementById('sync');
+if(!me){sync.textContent='관리자 로그인이 필요합니다';return;}
+var p=await sb.from('profiles').select('*').eq('id',me.id).single();profile=p.data;
+if(!profile||!profile.is_admin){sync.textContent='관리자만 읽고 쓸 수 있습니다';return;}
+sync.textContent='관리자 확인됨';loadAll();}
+init();
+document.getElementById('boardSearch').addEventListener('input',renderRows);
+document.getElementById('cancelBtn').addEventListener('click',function(){editId=null;renderForm();});
+document.getElementById('boardRows').addEventListener('click',async function(e){var tr=e.target.closest('tr');if(!tr)return;var id=tr.dataset.id;
+if(e.target.classList.contains('rowEdit')){var r=(cache[current]||[]).find(function(x){return x.id===id});editId=id;renderForm(r);document.getElementById('boardCard').scrollIntoView({behavior:'smooth'});}
+if(e.target.classList.contains('rowDel')){if(!confirm('Delete this record? / 이 기록을 삭제할까요?'))return;
+if(!me||!profile||!profile.is_admin){document.getElementById('boardStatus').textContent='Admin only · 관리자만 삭제할 수 있습니다';return;}
+var d=await sb.from(current).delete().eq('id',id).select();
+if(d.error){document.getElementById('boardStatus').textContent=d.error.message;return;}
+if(!d.data||!d.data.length){document.getElementById('boardStatus').textContent='Delete blocked by policy · 삭제 권한 정책에 막혔습니다';return;}
+await loadAll();document.getElementById('boardStatus').textContent='Deleted · 삭제됐습니다';}});
+document.getElementById('submitBtn').addEventListener('click',async function(){var status=document.getElementById('boardStatus');
+if(!me||!profile||!profile.is_admin){status.textContent='Admin only · 관리자만 등록·수정할 수 있습니다';return;}
+var rec={};document.querySelectorAll('[data-field]').forEach(function(el){var v=el.value.trim();rec[el.dataset.field]=v===''?null:(el.type==='number'?Number(v):v);});
+var req=TABLES[current].fields.find(function(f){return f[3]&&!rec[f[0]]});if(req){status.textContent='Enter '+req[1]+' · 입력하세요';return;}
+if(current==='monthly_financials'&&rec.net==null)rec.net=Number(rec.revenue||0)-Number(rec.expenses_total||0);
+var btn=this;btn.disabled=true;status.textContent='Saving · 저장 중...';var r;
+if(editId)r=await sb.from(current).update(rec).eq('id',editId).select();
+else r=await sb.from(current).insert(rec).select();
+btn.disabled=false;
+if(r.error){status.textContent=r.error.message;return;}
+if(!r.data||!r.data.length){status.textContent='Save blocked by policy · 저장 권한 정책에 막혔습니다';return;}
+var wasEdit=!!editId;editId=null;await loadAll();status.textContent=wasEdit?'Edited · 수정됐습니다':'Registered · 등록됐습니다';});
+
+var KEY='sonamu-accounts-board-pw',gate=document.getElementById('gate'),msg=document.getElementById('gateMsg'),pw=document.getElementById('gatePw');
+if(!localStorage.getItem(KEY))msg.textContent='처음입니다. 사용할 관리자 비밀번호를 설정하세요';
+async function hash(v){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+async function openGate(){var v=pw.value;if(!v)return;var h=await hash(v);var saved=localStorage.getItem(KEY);if(!saved){localStorage.setItem(KEY,h);gate.remove();return;}if(h===saved)gate.remove();else{msg.textContent='비밀번호가 틀렸습니다';pw.value='';}}
+document.getElementById('gateBtn').addEventListener('click',openGate);
+pw.addEventListener('keydown',function(e){if(e.key==='Enter')openGate();});
+document.getElementById('gatePasskey').addEventListener('click',async function(){try{var savedId=localStorage.getItem('sonamu-accounts-passkey-id');
+if(!savedId){var cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'SonamuTown',id:location.hostname},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'sonamutown-admin',displayName:'SonamuTown Admin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});localStorage.setItem('sonamu-accounts-passkey-id',btoa(String.fromCharCode.apply(null,new Uint8Array(cred.rawId))));gate.remove();return;}
+var raw=Uint8Array.from(atob(savedId),function(c){return c.charCodeAt(0)});await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:raw}],userVerification:'required',timeout:60000}});gate.remove();}catch(e){msg.textContent='패스키 · Face ID를 사용할 수 없습니다';}});
+})();
+</script></body></html>

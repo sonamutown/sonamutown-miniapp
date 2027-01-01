@@ -36,6 +36,8 @@ const PROTECTED_PATHS = new Set([
   '/financial-statements/',
   '/business-pickle',
   '/business-pickle/',
+  '/management-dashboard',
+  '/management-dashboard/',
   '/hospital',
   '/hospital/',
   '/investment',
