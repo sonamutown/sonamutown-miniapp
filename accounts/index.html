@@ -88,7 +88,8 @@ btn.addEventListener('click',async function(){
  var memo=document.getElementById('sfMemo').value.replace(/\r\n?/g,'\n').trim();if(!memo){status.textContent='Enter a memo / 비고를 입력하세요';return;}
  if(!me){status.textContent='Log in first / 먼저 로그인하세요';return;}
  if(!profile||profile.is_admin!==true){status.textContent='Admin only / 관리자만 등록할 수 있습니다';return;}
- memo=await encMemo(memo);var record={date:document.getElementById('sfYear').value+'-'+document.getElementById('sfMonth').value,item:document.getElementById('sfItem').value||'Toma',memo:memo,address:(function(v){v=v.trim();return v&&!/^https?:\/\//i.test(v)?'https://'+v:v})(document.getElementById('sfAddress').value),site:document.getElementById('sfSite').value.trim()};
+ if(!window.__memoPw){status.textContent='비밀번호로 게시판을 열어야 비고가 암호화됩니다. 패스키만으로는 등록할 수 없습니다.';return;}
+ memo=await encMemo(memo);if(memo.indexOf('ENC1:')!==0){status.textContent='암호화에 실패해 등록하지 않았습니다.';return;}var record={date:document.getElementById('sfYear').value+'-'+document.getElementById('sfMonth').value,item:document.getElementById('sfItem').value||'Toma',memo:memo,address:(function(v){v=v.trim();return v&&!/^https?:\/\//i.test(v)?'https://'+v:v})(document.getElementById('sfAddress').value),site:document.getElementById('sfSite').value.trim()};
  btn.disabled=true;status.textContent='Registering / 등록 중...';
  var r;
  if(editId){r=await sb.from('posts').update({body:JSON.stringify(record)}).eq('id',editId).select();
