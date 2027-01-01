@@ -1159,12 +1159,12 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     tab: ssGet("stf_tab") || "summary",
     sub: ssGet("stf_sub") || "pl",
     vfilter: ssGet("stf_vfilter") || "all",
-    simYear: ssGet("stf_sim_year") || "2027"
+    simYear: ssGet("stf_sim_year") || "2029"
   };
   if (TABS.indexOf(state.tab) === -1) state.tab = "summary";
   if (SUBS.indexOf(state.sub) === -1) state.sub = "pl";
   if (VFILTERS.indexOf(state.vfilter) === -1) state.vfilter = "all";
-  if (SIM_YEARS.indexOf(state.simYear) === -1) state.simYear = "2027";
+  if (SIM_YEARS.indexOf(state.simYear) === -1) state.simYear = "2029";
 
   var pendingSnap = null;
   var sheet = { mode: null, vId: null, uniId: null, lines: [], delArmed: false, program: "undergrad", feeType: "fixed", status: "negotiating" };
@@ -2156,7 +2156,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
   function renderSim() {
     var el = byId("panel-sim");
     var year = state.simYear;
-    if (SIM_YEARS.indexOf(year) === -1) year = "2027";
+    if (SIM_YEARS.indexOf(year) === -1) year = "2029";
     var store = bpLoad();
     var calcs = bpCalcAll(store);
     function yBtn(k, label) {
@@ -2166,11 +2166,26 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     var head =
       '<div class="card full" id="sim-head-card">' +
         '<div class="card-head"><h2 class="card-title">SonamuTown 3개년 재무 시뮬레이터</h2><span class="tag tag-amber" id="sim-badge">잠정 시뮬레이션 · 실적 아님</span></div>' +
-        '<div class="seg owner-seg sim-year-seg" role="tablist" aria-label="시뮬레이션 연도">' + yBtn("2027", "2027년") + yBtn("2028", "2028년") + yBtn("2029", "2029년") + yBtn("cmp", "3개년 비교") + '</div>' +
+        '<div class="seg owner-seg sim-year-seg" role="tablist" aria-label="시뮬레이션 연도">' + yBtn("2029", "2029년") + yBtn("2028", "2028년") + yBtn("2027", "2027년") + yBtn("cmp", "3개년 비교") + '</div>' +
         '<div class="note-box">' +
           '<svg class="glyph" width="16" height="16" aria-hidden="true"><use href="#glyph-info"></use></svg>' +
           '<div>「소나무타운 한국 유학사업 3개년 사업계획(2027–2029)」의 공식 수치를 <b>잠정 시뮬레이션</b>으로 옮긴 모델이에요. 실제 장부 실적(전표 · 재무제표)과 섞이지 않으며, 매출·운영비·가정 금액 칸에 숫자를 직접 입력하면 바로 재계산되고 이 기기에 자동 저장돼요.</div>' +
         '</div>' +
+      '</div>';
+    var yearListRows = [2029, 2028, 2027].map(function (yy) {
+      var c = calcs[yy];
+      return '<tr data-year="' + yy + '"><td class="c-month"><button type="button" class="btn-fill sim-year-btn" data-year="' + yy + '">' + yy + '년</button></td>' +
+        '<td class="num" id="yl-' + String(yy).slice(2) + '-rev">' + esc(won(c.totalRev)) + '</td>' +
+        '<td class="num" id="yl-' + String(yy).slice(2) + '-cost">' + esc(won(c.totalCost)) + '</td>' +
+        '<td class="num" id="yl-' + String(yy).slice(2) + '-op">' + esc(won(c.op)) + '</td>' +
+        '<td class="num" id="yl-' + String(yy).slice(2) + '-cash">' + esc(won(c.endingCash)) + '</td></tr>';
+    }).join("");
+    var yearList =
+      '<div class="card full" id="sim-year-list-card">' +
+        '<div class="card-head"><h2 class="card-title">년도별 목록 (최신순)</h2><span class="card-meta">최신 년도 맨 위 · 년도 누르면 열림</span></div>' +
+        '<div class="table-scroll"><table class="snap-table" id="sim-year-list-table">' +
+        '<thead><tr><th>년도</th><th class="num">매출</th><th class="num">운영비</th><th class="num">영업손익</th><th class="num">기말 현금</th></tr></thead>' +
+        '<tbody>' + yearListRows + '</tbody></table></div>' +
       '</div>';
     var body;
     if (year === "cmp") {
@@ -2184,7 +2199,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
         '<summary class="acct-summary"><span class="card-title">대학 중개 수수료 계산기 (402 · 보조 시나리오)</span><span class="card-meta">펼쳐 보기</span></summary>' +
         '<div id="sim-legacy-wrap">' + simLegacyInner() + '</div>' +
       '</details>';
-    el.innerHTML = head + body + legacy;
+    el.innerHTML = head + yearList + body + legacy;
     var lp = simParams();
     paintSeg(".sim-terms-btn", "data-terms", String(lp.terms));
     paintSeg(".sim-mode-btn", "data-mode", lp.mode);
@@ -2602,16 +2617,16 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     function row(k, label, kind, v27, v28, v29, vSum) {
       var sumTxt = (vSum === null || vSum === undefined) ? "—" : cellText(vSum, kind);
       return '<tr data-k="' + k + '"><td class="c-month">' + esc(label) + '</td>' +
-        '<td class="num" id="cmp-27-' + k + '">' + esc(cellText(v27, kind)) + '</td>' +
-        '<td class="num" id="cmp-28-' + k + '">' + esc(cellText(v28, kind)) + '</td>' +
         '<td class="num" id="cmp-29-' + k + '">' + esc(cellText(v29, kind)) + '</td>' +
+        '<td class="num" id="cmp-28-' + k + '">' + esc(cellText(v28, kind)) + '</td>' +
+        '<td class="num" id="cmp-27-' + k + '">' + esc(cellText(v27, kind)) + '</td>' +
         '<td class="num" id="cmp-sum-' + k + '">' + esc(sumTxt) + '</td></tr>';
     }
     var table =
       '<div class="card full" id="bp-cmp-card">' +
-        '<div class="card-head"><h2 class="card-title">2027 · 2028 · 2029 3개년 비교</h2><span class="tag tag-amber" id="bp-cmp-badge">잠정 시뮬레이션</span></div>' +
+        '<div class="card-head"><h2 class="card-title">년도별 비교 (최신순) · 2029 · 2028 · 2027</h2><span class="tag tag-amber" id="bp-cmp-badge">잠정 시뮬레이션</span></div>' +
         '<div class="table-scroll"><table class="snap-table" id="bp-cmp-table">' +
-        '<thead><tr><th>지표</th><th class="num">2027</th><th class="num">2028</th><th class="num">2029</th><th class="num">3개년 합계</th></tr></thead>' +
+        '<thead><tr><th>지표</th><th class="num">2029</th><th class="num">2028</th><th class="num">2027</th><th class="num">3개년 합계</th></tr></thead>' +
         '<tbody>' +
           row("recruit", "신규 모집", "count", c27.flow.recruit, c28.flow.recruit, c29.flow.recruit, sumRecruit) +
           row("d4", "D-4 입학", "count", c27.flow.d4, c28.flow.d4, c29.flow.d4, sumD4) +
@@ -2710,10 +2725,10 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
         '<td class="num" id="sum-pv-' + yy + '-op">' + esc(shortWonSigned(c.op)) + '</td></tr>';
     }
     return '<div class="card full" id="sum-simpreview-card">' +
-      '<div class="card-head"><h2 class="card-title">2027~2029 3개년 시뮬레이션 미리보기</h2><span class="tag tag-amber" id="sum-simpreview-badge">잠정 시뮬레이션</span></div>' +
+      '<div class="card-head"><h2 class="card-title">년도별 목록 (최신순) · 2027~2029 시뮬레이션</h2><span class="tag tag-amber" id="sum-simpreview-badge">잠정 시뮬레이션</span></div>' +
       '<div class="table-scroll"><table class="snap-table" id="sum-pv-table">' +
         '<thead><tr><th>연도</th><th class="num">매출</th><th class="num">영업손익</th></tr></thead>' +
-        '<tbody>' + pvRow(2027, c27) + pvRow(2028, c28) + pvRow(2029, c29) + '</tbody></table></div>' +
+        '<tbody>' + pvRow(2029, c29) + pvRow(2028, c28) + pvRow(2027, c27) + '</tbody></table></div>' +
       '<div class="foot-note" id="sum-pv-total">' + esc("3개년 합계 · 매출 " + shortWon(sumRev) + " · 영업이익 " + shortWonSigned(sumOp)) + '</div>' +
       '<div class="foot-note">실제 장부 실적과 섞이지 않는 <b>잠정 시뮬레이션</b> 가정치예요. 시뮬레이터 탭에서 2027년·2028년·2029년·3개년 비교를 조정할 수 있어요.</div>' +
       '<button type="button" class="btn-fill" data-goto="sim"><svg class="glyph" width="16" height="16" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>2027~2029 시뮬레이터 열기</button>' +
