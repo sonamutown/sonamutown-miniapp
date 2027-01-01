@@ -1,3 +1,7 @@
+-- NOTE 2027-01-01: policies use public.is_admin() (security definer), not a direct
+-- profiles subquery, so guest boards keep working while profiles stays locked.
+-- See supabase-fix-posts-profiles-policy.sql (function + grants + policies).
+
 -- 자기관리(selfcare-qa)·계정관리(accounts-qa)·인맥관리(contacts-qa)·회의록(meetingnotes-qa)·읽은책(readbooks-qa/readbooks-edit-qa): 글쓰기·글읽기 모두 관리자만
 -- Supabase Dashboard > SQL Editor에서 실행 (2026-12-28 사용자 지시)
 -- 공개 게시판(community, books-qa 등)은 기존 동작 유지
@@ -13,7 +17,7 @@ drop policy if exists "own or admin-private delete" on public.posts;
 create policy "posts readable except private" on public.posts
   for select using (
     category not in ('selfcare-qa','accounts-qa','contacts-qa','meetingnotes-qa','readbooks-qa','readbooks-edit-qa')
-    or exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin = true)
+    or public.is_admin()
   );
 
 create policy "members can post except private" on public.posts
@@ -21,7 +25,7 @@ create policy "members can post except private" on public.posts
     auth.uid() = author_id
     and (
       category not in ('selfcare-qa','accounts-qa','contacts-qa','meetingnotes-qa','readbooks-qa','readbooks-edit-qa')
-      or exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin = true)
+      or public.is_admin()
     )
   );
 
@@ -29,15 +33,15 @@ create policy "own or admin-private update" on public.posts
   for update
   using (
     (category not in ('selfcare-qa','accounts-qa','contacts-qa','meetingnotes-qa','readbooks-qa','readbooks-edit-qa') and auth.uid() = author_id)
-    or exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin = true)
+    or public.is_admin()
   )
   with check (
     (category not in ('selfcare-qa','accounts-qa','contacts-qa','meetingnotes-qa','readbooks-qa','readbooks-edit-qa') and auth.uid() = author_id)
-    or exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin = true)
+    or public.is_admin()
   );
 
 create policy "own or admin-private delete" on public.posts
   for delete using (
     (category not in ('selfcare-qa','accounts-qa','contacts-qa','meetingnotes-qa','readbooks-qa','readbooks-edit-qa') and auth.uid() = author_id)
-    or exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin = true)
+    or public.is_admin()
   );
