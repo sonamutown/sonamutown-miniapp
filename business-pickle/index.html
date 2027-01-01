@@ -6,7 +6,11 @@
 <div id="gate" style="position:fixed;inset:0;background:#fbfaf6;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px"><div style="max-width:360px;width:100%;background:#fff;border:1px solid #d8e6dc;border-radius:20px;padding:24px;text-align:center"><h2 style="color:#174b36;margin-top:0">관리자 비밀번호</h2><p id="gateMsg" style="color:#5a6b60">관리자 비밀번호를 입력하세요</p><input id="gatePw" type="password" autocomplete="current-password" style="text-align:center;font-size:20px"><button id="gatePasskey" type="button" style="margin-top:12px;background:#fff;color:#174b36;border:2px solid #174b36">🔑 패스키 · Face ID</button><button id="gateBtn" type="button" style="margin-top:12px">열기</button><p id="sync" class="muted">서버 저장 확인 중…</p></div></div>
 <h1 id="pageTitle">피클 사업 페이지</h1>
 <p class="muted">Admin only · 관리자 전용 · 서버 저장</p>
-<section class="card"><label><b>제목</b><input id="title" value="피클 사업 페이지"></label>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0"><button type="button" class="tab" data-tab="summary" style="width:auto;padding:10px 16px">요약</button><button type="button" class="tab" data-tab="content" style="width:auto;padding:10px 16px;background:#68766e">내용</button><button type="button" class="tab" data-tab="years" style="width:auto;padding:10px 16px;background:#68766e">년도별</button><button type="button" class="tab" data-tab="tax" style="width:auto;padding:10px 16px;background:#68766e">세무신고</button></div>
+<section class="card tabpane" id="pane-summary"><h2>요약</h2><input id="search" type="search" placeholder="검색: 제목·내용·년도"><p class="muted">모든 숫자 눌러 수정 · 수정하면 서버 저장</p><div id="summaryBox"></div></section>
+<section class="card tabpane" id="pane-years" style="display:none"><h2>년도별 목록 (최신순)</h2><p>2029년 · 2028년 · 2027년</p><textarea id="years" rows="8" placeholder="년도별 내용"></textarea></section>
+<section class="card tabpane" id="pane-tax" style="display:none"><h2>세무신고 (최신순)</h2><p>2029년 · 2028년 · 2027년</p><textarea id="tax" rows="8" placeholder="세무신고 메모"></textarea></section>
+<section class="card tabpane" id="pane-content"><label><b>제목</b><input id="title" value="피클 사업 페이지"></label>
 <label><b>내용</b><textarea id="content" rows="18" placeholder="내용을 입력하세요"></textarea></label>
 <button id="saveBtn" type="button">서버에 저장</button><p id="status" class="muted"></p></section>
 <p><a href="/admin-invest/">← 사업·BIZ</a></p>
@@ -22,12 +26,12 @@ if(!profile||!profile.is_admin){sync.textContent='관리자만 읽고 쓸 수 �
 var r=await sb.from('posts').select('*').eq('category','contacts-qa').order('created_at',{ascending:false}).limit(500);
 var found=null,chunks=[];(r.data||[]).forEach(function(post){try{var rec=JSON.parse(post.body);if(rec.kind==='business-pickle'&&!found){found=rec;rowId=post.id;}if(rec.kind==='business-pickle-chunk')chunks.push(rec);}catch(e){}});
 if(found&&chunks.length){try{found.data=JSON.parse(chunks.sort(function(a,b){return a.part-b.part}).map(function(c){return c.text}).join(''));}catch(e){}}
-if(found&&found.data){titleEl.value=found.data.title||titleEl.value;contentEl.value=found.data.content||'';document.getElementById('pageTitle').textContent=titleEl.value;sync.textContent='서버에서 불러옴 · 관리자 전용';}
+if(found&&found.data){titleEl.value=found.data.title||titleEl.value;contentEl.value=found.data.content||'';document.getElementById('years').value=found.data.years||'';document.getElementById('tax').value=found.data.tax||'';renderSummary();document.getElementById('pageTitle').textContent=titleEl.value;sync.textContent='서버에서 불러옴 · 관리자 전용';}
 else sync.textContent='서버 저장 준비됨 · 관리자 전용';}
 init();
 document.getElementById('saveBtn').addEventListener('click',async function(){
 if(!me||!profile||!profile.is_admin){status.textContent='관리자만 저장할 수 있습니다';return;}
-var payload=JSON.stringify({title:titleEl.value,content:contentEl.value});
+var payload=JSON.stringify({title:titleEl.value,content:contentEl.value,years:document.getElementById('years').value,tax:document.getElementById('tax').value});
 var body=JSON.stringify({kind:'business-pickle',updated:new Date().toISOString()});var r;
 if(rowId)r=await sb.from('posts').update({body:body}).eq('id',rowId).select();
 else{r=await sb.from('posts').insert({category:'contacts-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Admin',country:(profile&&profile.country)||'Global',body:body}).select().single();if(r.data)rowId=r.data.id;}
@@ -37,6 +41,9 @@ var rows=[],pos=0,part=0;while(pos<payload.length){var size=1200,text=payload.sl
 var cr=rows.length?await sb.from('posts').insert(rows):{error:null};
 document.getElementById('pageTitle').textContent=titleEl.value;
 status.textContent=cr.error?('서버 저장 실패: '+cr.error.message):'서버에 저장됨 · 관리자 전용';});
+function renderSummary(){document.getElementById('summaryBox').textContent=(titleEl.value+' '+(contentEl.value||'').slice(0,300));}
+document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.tabpane').forEach(function(x){x.style.display='none'});document.getElementById('pane-'+b.dataset.tab).style.display='';renderSummary();});});
+document.getElementById('search').addEventListener('input',function(e){var q=e.target.value;document.getElementById('summaryBox').textContent=q?(titleEl.value+' '+contentEl.value+' '+document.getElementById('years').value).split('\n').filter(function(l){return l.indexOf(q)>-1}).join('\n'):(titleEl.value+' '+(contentEl.value||'').slice(0,300));});
 var KEY='sonamu-accounts-board-pw',gate=document.getElementById('gate'),msg=document.getElementById('gateMsg'),pw=document.getElementById('gatePw');
 if(!localStorage.getItem(KEY))msg.textContent='처음입니다. 사용할 관리자 비밀번호를 설정하세요';
 async function hash(v){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
