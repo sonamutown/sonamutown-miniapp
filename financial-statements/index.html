@@ -541,8 +541,8 @@ select.inp { appearance: none; -webkit-appearance: none; padding-right: 34px; te
   .sim-out-grid { grid-template-columns: 1fr 1fr 1fr; }
 }
 @media (min-width: 700px) {
-  #panel-summary, #panel-journal, #panel-stmt, #panel-years, #panel-sim, #panel-uni, #panel-snap { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
-  #panel-summary > *, #panel-journal > *, #panel-stmt > *, #panel-years > *, #panel-sim > *, #panel-uni > *, #panel-snap > * { min-width: 0; }
+  #panel-summary, #panel-journal, #panel-stmt, #panel-years, #panel-tax, #panel-sim, #panel-uni, #panel-snap { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  #panel-summary > *, #panel-journal > *, #panel-stmt > *, #panel-years > *, #panel-tax > *, #panel-sim > *, #panel-uni > *, #panel-snap > * { min-width: 0; }
   .full { grid-column: 1 / -1; }
   #stmt-body { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; }
   #stmt-body > * { min-width: 0; }
@@ -627,6 +627,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-journal" id="tab-journal" data-tab="journal">거래입력</button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-stmt" id="tab-stmt" data-tab="stmt">재무제표</button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-years" id="tab-years" data-tab="years">년도별</button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-tax" id="tab-tax" data-tab="tax">세무신고</button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-sim" id="tab-sim" data-tab="sim">시뮬레이터</button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-uni" id="tab-uni" data-tab="uni">대학·정산</button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-snap" id="tab-snap" data-tab="snap">스냅샷</button>
@@ -636,6 +637,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
   <section class="panel" id="panel-journal" role="tabpanel" aria-labelledby="tab-journal" hidden></section>
   <section class="panel" id="panel-stmt" role="tabpanel" aria-labelledby="tab-stmt" hidden></section>
   <section class="panel" id="panel-years" role="tabpanel" aria-labelledby="tab-years" hidden></section>
+  <section class="panel" id="panel-tax" role="tabpanel" aria-labelledby="tab-tax" hidden></section>
   <section class="panel" id="panel-sim" role="tabpanel" aria-labelledby="tab-sim" hidden></section>
   <section class="panel" id="panel-uni" role="tabpanel" aria-labelledby="tab-uni" hidden></section>
   <section class="panel" id="panel-snap" role="tabpanel" aria-labelledby="tab-snap" hidden></section>
@@ -684,7 +686,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
      · 로드 시 localStorage에 초기값을 쓰지 않는다.
      ================================================================ */
 
-  var TABS = ["summary", "journal", "stmt", "years", "sim", "uni", "snap"];
+  var TABS = ["summary", "journal", "stmt", "years", "tax", "sim", "uni", "snap"];
   var SUBS = ["pl", "bs", "cf"];
   var VFILTERS = ["all", "period", "unbal"];
   var SIM_YEARS = ["2027", "2028", "2029", "cmp"];
@@ -2115,6 +2117,66 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     });
   }
 
+
+  /* ---------- 세무신고 ---------- */
+  var TAX_ITEMS = [
+    { key: "vat1", name: "부가가치세 예정신고", when: "4월 · 10월" },
+    { key: "vat2", name: "부가가치세 확정신고", when: "1월 · 7월" },
+    { key: "withhold", name: "원천세 신고·납부", when: "매월 10일" },
+    { key: "income", name: "법인세 / 종합소득세 신고", when: "사업자 유형별 확인" },
+    { key: "local", name: "지방소득세 신고", when: "소득세 신고와 함께 확인" },
+    { key: "payroll", name: "4대보험·급여 자료 확인", when: "매월" }
+  ];
+  function taxChecks() { var o = parseJSON(lsGet("stf_tax_checks_v1"), {}); return (o && typeof o === "object") ? o : {}; }
+  function renderTax() {
+    var el = byId("panel-tax");
+    var checks = taxChecks();
+    var years = [2029, 2028, 2027];
+    var cards = years.map(function (y) {
+      var s = calcStatements({ start: y + "-01-01", end: y + "-12-31", bsDate: y + "-12-31" });
+      var rows = TAX_ITEMS.map(function (t) {
+        var k = y + "-" + t.key;
+        var status = lsGet("stf_tax_status_" + k) || "준비";
+        var opts = ["준비", "신고중", "신고완료", "해당없음"].map(function (o) {
+          return '<option value="' + o + '"' + (status === o ? " selected" : "") + '>' + o + '</option>';
+        }).join("");
+        return '<div class="st-row"><label class="chkrow" style="flex:1;min-width:0"><input type="checkbox" class="chk tax-check" data-key="' + k + '"' + (checks[k] ? " checked" : "") + '><span>' + esc(t.name) + ' <span class="card-meta">' + esc(t.when) + '</span></span></label>' +
+          '<select class="inp tax-status" data-key="' + k + '" style="width:118px;flex:none" aria-label="' + esc(t.name) + ' 상태">' + opts + '</select></div>';
+      }).join("");
+      return '<div class="card full" id="tax-card-' + y + '">' +
+        '<div class="card-head"><h2 class="card-title">' + y + '년 세무신고</h2><span class="card-meta">최신 년도 맨 위</span></div>' +
+        '<div class="stat-grid">' +
+          stat("수익 합계", "tax-" + y + "-rev", s.revTotal) +
+          stat("비용 합계", "tax-" + y + "-cost", s.expTotal) +
+          stat("당기순이익(손실)", "tax-" + y + "-net", s.netIncome) +
+          stat("현금성 자산 순변동", "tax-" + y + "-cashnet", s.cashNet) +
+        '</div>' + rows +
+        '<div class="field"><label class="flabel" for="tax-memo-' + y + '">세무 메모</label>' +
+        '<input id="tax-memo-' + y + '" class="inp tax-memo" data-year="' + y + '" type="text" placeholder="예: 세무사 전달일, 신고번호" value="' + esc(lsGet("stf_tax_memo_" + y) || "") + '" autocomplete="off"></div>' +
+      '</div>';
+    }).join("");
+    el.innerHTML =
+      '<div class="card full" id="tax-head-card"><div class="card-head"><h2 class="card-title">세무신고 (최신순)</h2><span class="card-meta">체크·상태·메모 서버 저장</span></div>' +
+      '<div class="foot-note">사업자 유형과 과세 유형에 따라 신고 항목과 기한이 다릅니다. 실제 신고 전 홈택스와 세무사 확인이 필요합니다. 모든 숫자는 눌러 수정할 수 있습니다.</div>' +
+      '<a class="btn-fill" href="https://www.hometax.go.kr" target="_blank" rel="noopener">홈택스 열기</a></div>' + cards;
+  }
+  function bindTax() {
+    var i, list;
+    list = document.querySelectorAll(".tax-check");
+    for (i = 0; i < list.length; i++) list[i].addEventListener("change", function () {
+      var o = taxChecks(); o[this.getAttribute("data-key")] = this.checked;
+      lsSet("stf_tax_checks_v1", JSON.stringify(o)); showToast("세무신고 체크를 서버에 저장 중");
+    });
+    list = document.querySelectorAll(".tax-status");
+    for (i = 0; i < list.length; i++) list[i].addEventListener("change", function () {
+      lsSet("stf_tax_status_" + this.getAttribute("data-key"), this.value); showToast("신고 상태를 서버에 저장 중");
+    });
+    list = document.querySelectorAll(".tax-memo");
+    for (i = 0; i < list.length; i++) list[i].addEventListener("input", function () {
+      lsSet("stf_tax_memo_" + this.getAttribute("data-year"), this.value);
+    });
+  }
+
   /* ---------- 4) 시뮬레이터 ---------- */
   function simResultInner() {
     var sr = simResult();
@@ -3443,7 +3505,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     [2029, 2028, 2027].forEach(function (y) {
       if (hit(String(y) + " 년도별 재무제표")) out.push({ kind: "years", id: String(y), title: y + "년 재무제표", sub: "년도별 탭" });
     });
-    [["summary","요약"],["journal","거래입력 전표"],["stmt","재무제표 손익계산서 재무상태표 현금흐름표"],["years","년도별"],["sim","시뮬레이터 매출 운영비"],["uni","대학 정산"],["snap","스냅샷"]].forEach(function (t) {
+    [["summary","요약"],["journal","거래입력 전표"],["stmt","재무제표 손익계산서 재무상태표 현금흐름표"],["years","년도별"],["tax","세무신고 부가세 원천세 법인세 종합소득세"],["sim","시뮬레이터 매출 운영비"],["uni","대학 정산"],["snap","스냅샷"]].forEach(function (t) {
       if (hit(t[1])) out.push({ kind: "tab", id: t[0], title: t[1].split(" ")[0], sub: "탭으로 이동" });
     });
     out = out.slice(0, 30);
@@ -3481,6 +3543,9 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     } else if (state.tab === "years") {
       renderYears();
       bindYears();
+    } else if (state.tab === "tax") {
+      renderTax();
+      bindTax();
     } else if (state.tab === "sim") {
       renderSim();
       bindSim();
