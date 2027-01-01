@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>토마책 | SonamuTown 소나무타운</title>
+<title>토마서재 | SonamuTown 소나무타운</title>
 <meta name="description" content="SonamuTown private library. 소나무타운 비공개 서재.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -33,13 +33,13 @@ td{font-size:17px}td.no{white-space:nowrap;font-size:17px;font-weight:400;color:
 </head>
 <body>
 <header class="st-top"><a class="st-brand" href="/" aria-label="Home"><span class="st-tree">🌲</span><span class="st-title">SONAMUTOWN<span class="st-sub" style="display:block">KOREAN TO THE WORLD</span></span></a></header>
-<h1>서재 · 토마책</h1>
+<h1>서재 · 토마서재</h1>
 <p class="tag">Admin only · 관리자 전용</p>
 <div style="display:flex;gap:8px;margin:14px 0">
 <button id="tabRec" type="button" style="flex:1;padding:13px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:900;cursor:pointer">추천책</button>
 <button id="tabRead" type="button" style="flex:1;padding:13px;border:2px solid #b9d8c5;border-radius:14px;background:#fff;color:#174b36;font:inherit;font-weight:900;cursor:pointer">읽은책</button>
 </div>
-<iframe id="bookFrame" src="/books/" title="토마책" style="width:100%;height:calc(100vh - 300px);min-height:520px;border:1px solid #dce8df;border-radius:16px;background:#fff"></iframe>
+<iframe id="bookFrame" src="/books/" title="토마서재" style="width:100%;height:calc(100vh - 300px);min-height:520px;border:1px solid #dce8df;border-radius:16px;background:#fff"></iframe>
 <script>
 var f=document.getElementById('bookFrame'),r=document.getElementById('tabRec'),d=document.getElementById('tabRead');
 function tab(which){var rec=which==='rec';f.src=rec?'/books/':'/read-books/';
