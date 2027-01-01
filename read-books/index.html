@@ -85,6 +85,20 @@ td.no,td.kind{white-space:nowrap;font-weight:800;color:#174b36;text-align:center
 <tr><td class="no">00327</td><td>해바라기가 피지 않는 여름</td><td>미치오 슈스케</td><td>들녘</td><td>-</td><td class="threads-cell">-</td></tr>
 </tbody>
 </table></div>
+<p style="text-align:center;margin:18px 16px"><a href="#" id="csvDownload" style="display:inline-block;padding:12px 22px;border-radius:14px;background:#174b36;color:#fff;font-weight:900;text-decoration:none">CSV로 다운로드 · Download CSV</a></p>
+<script>
+document.getElementById('csvDownload').addEventListener('click',function(e){e.preventDefault();
+var rows=[['번호','제목','저자','출판사','추천 링크','스레드 링크']];
+document.querySelectorAll('#bookRows tr').forEach(function(tr){
+ var c=tr.cells;if(c.length<6)return;
+ var rec=c[4].querySelector('a')?c[4].querySelector('a').href:'';
+ var th=Array.prototype.map.call(c[5].querySelectorAll('a'),function(a){return a.href;}).join(' ');
+ rows.push([c[0].textContent.trim(),c[1].textContent.trim(),c[2].textContent.trim(),c[3].textContent.trim(),rec,th]);});
+var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sonamutown-read-books.csv';document.body.appendChild(a);a.click();a.remove();});
+</script>
+
 <nav class="st-menu" aria-label="Main"><div class="st-nav"><a href="/"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>Home</a><a href="/#learn"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>Learn</a><a href="/#world"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span>Travel</a><a href="/#community"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></span>Community</a><a href="/#login" ><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span>My Page</a></div></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
