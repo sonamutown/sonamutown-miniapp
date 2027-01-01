@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>피클 사업 페이지 | SonamuTown 소나무타운</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico">
+<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:0 auto;padding:20px 20px 110px;line-height:1.7;color:#203129;background:#fbfaf6}h1{color:#174b36}.card{background:#fff;border:1px solid #dce8df;border-radius:20px;padding:18px;margin:16px 0}input,textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px}button{width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.muted{color:#68766e}a{color:#1f8a57;font-weight:900}</style></head>
+<body>
+<div id="gate" style="position:fixed;inset:0;background:#fbfaf6;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px"><div style="max-width:360px;width:100%;background:#fff;border:1px solid #d8e6dc;border-radius:20px;padding:24px;text-align:center"><h2 style="color:#174b36;margin-top:0">관리자 비밀번호</h2><p id="gateMsg" style="color:#5a6b60">관리자 비밀번호를 입력하세요</p><input id="gatePw" type="password" autocomplete="current-password" style="text-align:center;font-size:20px"><button id="gatePasskey" type="button" style="margin-top:12px;background:#fff;color:#174b36;border:2px solid #174b36">🔑 패스키 · Face ID</button><button id="gateBtn" type="button" style="margin-top:12px">열기</button><p id="sync" class="muted">서버 저장 확인 중…</p></div></div>
+<h1 id="pageTitle">피클 사업 페이지</h1>
+<p class="muted">Admin only · 관리자 전용 · 서버 저장</p>
+<section class="card"><label><b>제목</b><input id="title" value="피클 사업 페이지"></label>
+<label><b>내용</b><textarea id="content" rows="18" placeholder="내용을 입력하세요"></textarea></label>
+<button id="saveBtn" type="button">서버에 저장</button><p id="status" class="muted"></p></section>
+<p><a href="/admin-invest/">← 사업·BIZ</a></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var sb=window.supabase.createClient('https://wgtpxscigblediugqqtq.supabase.co','sb_publishable_WT9OZ9m8kCTErjpsRI5twg_QVrM0T5a');
+var me=null,profile=null,rowId=null;
+var titleEl=document.getElementById('title'),contentEl=document.getElementById('content'),status=document.getElementById('status'),sync=document.getElementById('sync');
+async function init(){var u=await sb.auth.getUser();me=u.data&&u.data.user;if(!me){sync.textContent='관리자 로그인이 필요합니다';return;}
+var p=await sb.from('profiles').select('*').eq('id',me.id).single();profile=p.data;
+if(!profile||!profile.is_admin){sync.textContent='관리자만 읽고 쓸 수 있습니다';return;}
+var r=await sb.from('posts').select('*').eq('category','contacts-qa').order('created_at',{ascending:false}).limit(500);
+var found=null,chunks=[];(r.data||[]).forEach(function(post){try{var rec=JSON.parse(post.body);if(rec.kind==='business-pickle'&&!found){found=rec;rowId=post.id;}if(rec.kind==='business-pickle-chunk')chunks.push(rec);}catch(e){}});
+if(found&&chunks.length){try{found.data=JSON.parse(chunks.sort(function(a,b){return a.part-b.part}).map(function(c){return c.text}).join(''));}catch(e){}}
+if(found&&found.data){titleEl.value=found.data.title||titleEl.value;contentEl.value=found.data.content||'';document.getElementById('pageTitle').textContent=titleEl.value;sync.textContent='서버에서 불러옴 · 관리자 전용';}
+else sync.textContent='서버 저장 준비됨 · 관리자 전용';}
+init();
+document.getElementById('saveBtn').addEventListener('click',async function(){
+if(!me||!profile||!profile.is_admin){status.textContent='관리자만 저장할 수 있습니다';return;}
+var payload=JSON.stringify({title:titleEl.value,content:contentEl.value});
+var body=JSON.stringify({kind:'business-pickle',updated:new Date().toISOString()});var r;
+if(rowId)r=await sb.from('posts').update({body:body}).eq('id',rowId).select();
+else{r=await sb.from('posts').insert({category:'contacts-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Admin',country:(profile&&profile.country)||'Global',body:body}).select().single();if(r.data)rowId=r.data.id;}
+if(r.error){status.textContent='서버 저장 실패: '+r.error.message;return;}
+await sb.from('posts').delete().eq('category','contacts-qa').eq('nickname','business-pickle-chunk');
+var rows=[],pos=0,part=0;while(pos<payload.length){var size=1200,text=payload.slice(pos,pos+size);while(JSON.stringify({kind:'business-pickle-chunk',part:part,text:text}).length>1800&&size>100){size=Math.floor(size/2);text=payload.slice(pos,pos+size);}rows.push({category:'contacts-qa',video_url:null,image_url:null,author_id:me.id,nickname:'business-pickle-chunk',country:(profile&&profile.country)||'Global',body:JSON.stringify({kind:'business-pickle-chunk',part:part,text:text})});pos+=size;part++;}
+var cr=rows.length?await sb.from('posts').insert(rows):{error:null};
+document.getElementById('pageTitle').textContent=titleEl.value;
+status.textContent=cr.error?('서버 저장 실패: '+cr.error.message):'서버에 저장됨 · 관리자 전용';});
+var KEY='sonamu-accounts-board-pw',gate=document.getElementById('gate'),msg=document.getElementById('gateMsg'),pw=document.getElementById('gatePw');
+if(!localStorage.getItem(KEY))msg.textContent='처음입니다. 사용할 관리자 비밀번호를 설정하세요';
+async function hash(v){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+async function open(){var v=pw.value;if(!v)return;var h=await hash(v);var saved=localStorage.getItem(KEY);if(!saved){localStorage.setItem(KEY,h);gate.remove();return;}if(h===saved)gate.remove();else{msg.textContent='비밀번호가 틀렸습니다';pw.value='';}}
+document.getElementById('gateBtn').addEventListener('click',open);
+pw.addEventListener('keydown',function(e){if(e.key==='Enter')open();});
+document.getElementById('gatePasskey').addEventListener('click',async function(){try{var savedId=localStorage.getItem('sonamu-accounts-passkey-id');
+if(!savedId){var cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'SonamuTown',id:location.hostname},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'sonamutown-admin',displayName:'SonamuTown Admin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});localStorage.setItem('sonamu-accounts-passkey-id',btoa(String.fromCharCode.apply(null,new Uint8Array(cred.rawId))));gate.remove();return;}
+var raw=Uint8Array.from(atob(savedId),function(c){return c.charCodeAt(0)});await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:raw}],userVerification:'required',timeout:60000}});gate.remove();}catch(e){msg.textContent='패스키 · Face ID를 사용할 수 없습니다';}});
+})();
+</script></body></html>
