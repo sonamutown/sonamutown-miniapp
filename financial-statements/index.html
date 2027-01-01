@@ -541,8 +541,8 @@ select.inp { appearance: none; -webkit-appearance: none; padding-right: 34px; te
   .sim-out-grid { grid-template-columns: 1fr 1fr 1fr; }
 }
 @media (min-width: 700px) {
-  #panel-summary, #panel-journal, #panel-stmt, #panel-sim, #panel-uni, #panel-snap { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
-  #panel-summary > *, #panel-journal > *, #panel-stmt > *, #panel-sim > *, #panel-uni > *, #panel-snap > * { min-width: 0; }
+  #panel-summary, #panel-journal, #panel-stmt, #panel-years, #panel-sim, #panel-uni, #panel-snap { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  #panel-summary > *, #panel-journal > *, #panel-stmt > *, #panel-years > *, #panel-sim > *, #panel-uni > *, #panel-snap > * { min-width: 0; }
   .full { grid-column: 1 / -1; }
   #stmt-body { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; }
   #stmt-body > * { min-width: 0; }
@@ -616,6 +616,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-summary" id="tab-summary" data-tab="summary">요약</button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-journal" id="tab-journal" data-tab="journal">거래입력</button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-stmt" id="tab-stmt" data-tab="stmt">재무제표</button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-years" id="tab-years" data-tab="years">년도별</button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-sim" id="tab-sim" data-tab="sim">시뮬레이터</button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-uni" id="tab-uni" data-tab="uni">대학·정산</button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-snap" id="tab-snap" data-tab="snap">스냅샷</button>
@@ -624,6 +625,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
   <section class="panel" id="panel-summary" role="tabpanel" aria-labelledby="tab-summary"></section>
   <section class="panel" id="panel-journal" role="tabpanel" aria-labelledby="tab-journal" hidden></section>
   <section class="panel" id="panel-stmt" role="tabpanel" aria-labelledby="tab-stmt" hidden></section>
+  <section class="panel" id="panel-years" role="tabpanel" aria-labelledby="tab-years" hidden></section>
   <section class="panel" id="panel-sim" role="tabpanel" aria-labelledby="tab-sim" hidden></section>
   <section class="panel" id="panel-uni" role="tabpanel" aria-labelledby="tab-uni" hidden></section>
   <section class="panel" id="panel-snap" role="tabpanel" aria-labelledby="tab-snap" hidden></section>
@@ -672,7 +674,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
      · 로드 시 localStorage에 초기값을 쓰지 않는다.
      ================================================================ */
 
-  var TABS = ["summary", "journal", "stmt", "sim", "uni", "snap"];
+  var TABS = ["summary", "journal", "stmt", "years", "sim", "uni", "snap"];
   var SUBS = ["pl", "bs", "cf"];
   var VFILTERS = ["all", "period", "unbal"];
   var SIM_YEARS = ["2027", "2028", "2029", "cmp"];
@@ -914,8 +916,8 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
   }
 
   /* ---------- 재무제표 계산 (엑셀 수식과 동일) ---------- */
-  function calcStatements() {
-    var p = getPeriod();
+  function calcStatements(periodOverride) {
+    var p = periodOverride || getPeriod();
     var vouchers = listVouchers();
     var rev = {}, exp = {}, bs = {}, cf = {};
     ACCOUNTS.forEach(function (a) {
@@ -2055,6 +2057,51 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
         lsSet(PERIOD_KEYS[d[1]], v);
         renderTab();
       });
+    });
+  }
+
+
+  /* ---------- 년도별 재무제표 ---------- */
+  function renderYears() {
+    var el = byId("panel-years");
+    var yearSet = { "2027": true, "2028": true, "2029": true };
+    listVouchers().forEach(function (v) { if (v.date) yearSet[v.date.slice(0, 4)] = true; });
+    var years = Object.keys(yearSet).sort().reverse();
+    var cards = years.map(function (y) {
+      var s = calcStatements({ start: y + "-01-01", end: y + "-12-31", bsDate: y + "-12-31" });
+      var cum = calcStatements({ start: "1900-01-01", end: y + "-12-31", bsDate: y + "-12-31" });
+      var equity = s.equityBase + cum.netIncome;
+      var liabEquity = s.liab + equity;
+      var cash = num(s.bs["101"]) + num(s.bs["102"]);
+      return '<div class="card full" id="yr-card-' + y + '">' +
+        '<div class="card-head"><h2 class="card-title">' + y + '년 재무제표</h2><span class="card-meta">' + y + '-01-01 ~ ' + y + '-12-31 · 전표 ' + s.inPeriodCount + '건</span></div>' +
+        '<div class="stat-grid">' +
+          stat("수익 합계", "yr-" + y + "-rev", s.revTotal) +
+          stat("비용 합계", "yr-" + y + "-cost", s.expTotal) +
+          stat("당기순이익(손실)", "yr-" + y + "-net", s.netIncome) +
+          stat("현금성 자산 순변동", "yr-" + y + "-cashnet", s.cashNet) +
+          stat("자산 합계", "yr-" + y + "-assets", s.assets) +
+          stat("부채 합계", "yr-" + y + "-liab", s.liab) +
+          stat("자본 합계", "yr-" + y + "-equity", equity) +
+          stat("부채와 자본 합계", "yr-" + y + "-liabequity", liabEquity) +
+          stat("현금성 자산", "yr-" + y + "-cash", cash) +
+          stat("자산-부채자본 차이", "yr-" + y + "-diff", s.assets - liabEquity) +
+        '</div>' +
+        '<button type="button" class="btn-fill yr-open" data-year="' + y + '">' + y + '년 재무제표 열기</button>' +
+      '</div>';
+    }).join("");
+    el.innerHTML =
+      '<div class="card full" id="yr-head-card"><div class="card-head"><h2 class="card-title">년도별 재무제표 (최신순)</h2><span class="card-meta">최신 년도 맨 위</span></div>' +
+      '<div class="foot-note">각 년도 1월 1일~12월 31일 전표 기준 손익·현금흐름과 12월 31일 기준 자산·부채·자본입니다. 모든 숫자는 눌러 수정할 수 있고 서버에 저장됩니다.</div></div>' + cards;
+  }
+  function bindYears() {
+    var list = document.querySelectorAll(".yr-open");
+    for (var i = 0; i < list.length; i++) list[i].addEventListener("click", function () {
+      var y = this.getAttribute("data-year");
+      lsSet(PERIOD_KEYS.start, y + "-01-01");
+      lsSet(PERIOD_KEYS.end, y + "-12-31");
+      lsSet(PERIOD_KEYS.bsDate, y + "-12-31");
+      setTab("stmt");
     });
   }
 
@@ -3373,6 +3420,9 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     } else if (state.tab === "stmt") {
       renderStmt();
       bindStmt();
+    } else if (state.tab === "years") {
+      renderYears();
+      bindYears();
     } else if (state.tab === "sim") {
       renderSim();
       bindSim();
