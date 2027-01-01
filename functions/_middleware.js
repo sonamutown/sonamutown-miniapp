@@ -32,6 +32,8 @@ const PROTECTED_PATHS = new Set([
   '/library/',
   '/family-todo',
   '/family-todo/',
+  '/financial-statements',
+  '/financial-statements/',
   '/hospital',
   '/hospital/',
   '/investment',
