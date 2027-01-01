@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SonamuTown HR · 소나무타운 HR | SonamuTown 소나무타운</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico">
-<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:0 auto;padding:20px 20px 110px;line-height:1.7;color:#203129;background:#fbfaf6}h1{color:#174b36}.card{background:#fff;border:1px solid #dce8df;border-radius:20px;padding:18px;margin:16px 0}input,textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px}button{width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.muted{color:#68766e}a{color:#1f8a57;font-weight:900}</style></head>
+<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:0 auto;padding:20px 20px 110px;line-height:1.7;color:#203129;background:#fbfaf6}h1{color:#174b36}.card{background:#fff;border:1px solid #dce8df;border-radius:20px;padding:18px;margin:16px 0}input,textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px}button{width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.muted{color:#68766e}a{color:#1f8a57;font-weight:900}select{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px;background:#fff}.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:680px;min-width:680px;border-collapse:collapse;background:#fff}td,th{border:1px solid #dce8df;padding:6px 8px;text-align:left;vertical-align:middle;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;line-height:1.35}th{background:#eaf3ed;color:#174b36;white-space:nowrap}.rowEdit,.rowDel{width:auto;padding:6px 10px;border:1px solid #b9d8c5;border-radius:10px;background:#fff;color:#203129;font-weight:700}.rowDel{color:#b3261e}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid{grid-template-columns:1fr}}</style></head>
 <body>
 <div id="gate" style="position:fixed;inset:0;background:#fbfaf6;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px"><div style="max-width:360px;width:100%;background:#fff;border:1px solid #d8e6dc;border-radius:20px;padding:24px;text-align:center"><h2 style="color:#174b36;margin-top:0">관리자 비밀번호</h2><p id="gateMsg" style="color:#5a6b60">관리자 비밀번호를 입력하세요</p><input id="gatePw" type="password" autocomplete="current-password" style="text-align:center;font-size:20px"><button id="gatePasskey" type="button" style="margin-top:12px;background:#fff;color:#174b36;border:2px solid #174b36">🔑 패스키 · Face ID</button><button id="gateBtn" type="button" style="margin-top:12px">열기</button><p id="sync" class="muted">서버 저장 확인 중…</p></div></div>
 <h1 id="pageTitle">SonamuTown HR<br>소나무타운 HR</h1>
@@ -27,6 +27,22 @@ Attendance · 근태
 Payroll · 급여: Net pay 9,304,000원 · 실수령 9,304,000원
 Onboarding Checklist · 온보딩 체크리스트</textarea></label>
 <button id="saveBtn" type="button">서버에 저장</button><p id="status" class="muted"></p></section>
+<section class="card" id="boardCard"><h2>HR Board · HR 게시판</h2>
+<p class="muted">List · Register · Edit · Delete · 목록 · 등록 · 수정 · 삭제 · Server saved · 서버 저장</p>
+<input id="boardSearch" type="search" placeholder="Search title, content, category / 제목·내용·분류 검색" aria-label="Search HR board / HR 게시판 검색">
+<div class="grid" style="margin-top:10px"><select id="boardFilter" aria-label="Category filter / 분류 선택"><option value="">All categories / 분류 전체</option><option>Overview · 현황</option><option>Employees · 직원</option><option>Attendance · 근태</option><option>Payroll · 급여</option><option>Onboarding · 온보딩</option><option>Other · 기타</option></select>
+<p id="boardCount" class="muted" style="margin:8px 0"></p></div>
+<h3 id="boardFormTitle">Register · 등록하기</h3>
+<div class="grid"><label><b>Date · 날짜</b><input id="bDate" type="date"></label>
+<label><b>Category · 분류</b><select id="bCategory"><option>Overview · 현황</option><option selected>Employees · 직원</option><option>Attendance · 근태</option><option>Payroll · 급여</option><option>Onboarding · 온보딩</option><option>Other · 기타</option></select></label></div>
+<label><b>Title · 제목 *</b><input id="bTitle" placeholder="Title / 제목"></label>
+<label><b>Content · 내용</b><textarea id="bContent" rows="5" placeholder="Content / 내용"></textarea></label>
+<label><b>Amount · 금액/숫자</b><input id="bAmount" type="number" placeholder="0"></label>
+<button id="bSubmit" type="button" style="margin-top:12px">Register · 등록하기</button>
+<button id="bCancel" type="button" style="margin-top:8px;background:#68766e;display:none">Cancel edit · 수정 취소</button>
+<p id="boardStatus" class="muted" aria-live="polite"></p>
+<div class="table-wrap"><table><thead><tr><th>Date<br>날짜</th><th>Category<br>분류</th><th>Title · Content<br>제목 · 내용</th><th>Amount<br>금액</th><th>Manage<br>관리</th></tr></thead><tbody id="boardRows"></tbody></table></div>
+<p id="boardEmpty" class="muted" style="display:none">No records / 글이 없습니다</p></section>
 <p><a href="/admin-invest/">← 사업·BIZ</a></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -57,6 +73,35 @@ status.textContent=cr.error?('서버 저장 실패: '+cr.error.message):'서버�
 function renderSummary(){document.getElementById('summaryBox').textContent=(titleEl.value+' '+(contentEl.value||'').slice(0,300));}
 document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.tabpane').forEach(function(x){x.style.display='none'});document.getElementById('pane-'+b.dataset.tab).style.display='';renderSummary();});});
 document.getElementById('search').addEventListener('input',function(e){var q=e.target.value;document.getElementById('summaryBox').textContent=q?(titleEl.value+' '+contentEl.value+' '+document.getElementById('years').value).split('\n').filter(function(l){return l.indexOf(q)>-1}).join('\n'):(titleEl.value+' '+(contentEl.value||'').slice(0,300));});
+
+// HR board CRUD
+var boardRows=document.getElementById('boardRows'),boardStatus=document.getElementById('boardStatus'),editBoardId=null;
+function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
+function boardRun(){var q=document.getElementById('boardSearch').value.trim().toLowerCase(),f=document.getElementById('boardFilter').value,shown=0,rows=boardRows.querySelectorAll('tr');rows.forEach(function(r){var ok=(!q||r.textContent.toLowerCase().indexOf(q)>-1)&&(!f||r.dataset.category===f);r.style.display=ok?'':'none';if(ok)shown++;});document.getElementById('boardCount').textContent='All '+rows.length+' · Results '+shown+' / 전체 '+rows.length+'개 · 결과 '+shown+'개';document.getElementById('boardEmpty').style.display=shown?'none':'block';}
+function addBoardRow(rec,id){var tr=document.createElement('tr');tr.dataset.id=id;tr.dataset.category=rec.category||'';tr.dataset.json=JSON.stringify(rec);tr.innerHTML='<td>'+esc(rec.date)+'</td><td>'+esc(rec.category)+'</td><td><b>'+esc(rec.title)+'</b>'+(rec.content?'<br>'+esc(rec.content):'')+'</td><td>'+esc(rec.amount)+'</td><td style="white-space:nowrap"><button type="button" class="rowEdit">Edit · 수정</button> <button type="button" class="rowDel">Delete · 삭제</button></td>';boardRows.appendChild(tr);}
+function sortBoard(){Array.prototype.slice.call(boardRows.querySelectorAll('tr')).sort(function(a,b){var da=JSON.parse(a.dataset.json).date||'',db=JSON.parse(b.dataset.json).date||'';return db<da?-1:db>da?1:0;}).forEach(function(r){boardRows.appendChild(r);});}
+async function loadBoard(){var r=await sb.from('posts').select('*').eq('category','contacts-qa').order('created_at',{ascending:false}).limit(500);if(r.error){boardStatus.textContent=r.error.message;return;}var found=[];(r.data||[]).forEach(function(post){try{var rec=JSON.parse(post.body);if(rec.kind==='hr-board')found.push({rec:rec,id:post.id});}catch(e){}});
+if(!found.length&&!localStorage.getItem('hr-board-seed-hidden')){found=[{id:'seed1',rec:{kind:'hr-board',date:'2027-01-01',category:'Employees · 직원',title:'Employees · 직원 4명',content:'Kim CEO 김대표 / Lee Content 이콘텐츠 / Park Tutor 박튜터 / Choi Developer 최개발',amount:4}},{id:'seed2',rec:{kind:'hr-board',date:'2027-01-01',category:'Payroll · 급여',title:'Payroll · 급여 실수령 합계',content:'Net pay total · 실수령 합계 9,304,000원',amount:9304000}},{id:'seed3',rec:{kind:'hr-board',date:'2027-01-01',category:'Onboarding · 온보딩',title:'Onboarding Checklist · 온보딩 체크리스트',content:'Contract 근로계약서 / Documents 서류 / Bank account 급여 계좌 / Insurance 4대보험 / Account 계정 발급 / Orientation 오리엔테이션',amount:''}}];}
+boardRows.innerHTML='';found.forEach(function(x){addBoardRow(x.rec,x.id);});sortBoard();boardRun();}
+function endBoardEdit(){editBoardId=null;document.getElementById('bSubmit').textContent='Register · 등록하기';document.getElementById('boardFormTitle').textContent='Register · 등록하기';document.getElementById('bCancel').style.display='none';}
+document.getElementById('bCancel').addEventListener('click',function(){endBoardEdit();boardStatus.textContent='Edit cancelled · 수정을 취소했습니다';});
+boardRows.addEventListener('click',async function(e){var tr=e.target.closest('tr');if(!tr)return;
+if(e.target.classList.contains('rowEdit')){var d=JSON.parse(tr.dataset.json);document.getElementById('bDate').value=d.date||'';document.getElementById('bCategory').value=d.category||'Other · 기타';document.getElementById('bTitle').value=d.title||'';document.getElementById('bContent').value=d.content||'';document.getElementById('bAmount').value=d.amount==null?'':d.amount;editBoardId=tr.dataset.id;document.getElementById('bSubmit').textContent='Save edit · 수정 저장';document.getElementById('boardFormTitle').textContent='Edit · 수정하기';document.getElementById('bCancel').style.display='';boardStatus.textContent='Editing · 수정 중입니다';document.getElementById('boardCard').scrollIntoView({behavior:'smooth'});}
+if(e.target.classList.contains('rowDel')){if(!confirm('Delete this record? / 이 글을 삭제할까요?'))return;if(String(tr.dataset.id).indexOf('seed')===0){localStorage.setItem('hr-board-seed-hidden','1');tr.remove();boardRun();boardStatus.textContent='Deleted · 삭제됐습니다';return;}if(!me||!profile||!profile.is_admin){boardStatus.textContent='Admin only · 관리자만 삭제할 수 있습니다';return;}var r=await sb.from('posts').delete().eq('id',tr.dataset.id).select();if(r.error){boardStatus.textContent=r.error.message;return;}if(!r.data||!r.data.length){boardStatus.textContent='Delete blocked by policy · 삭제 권한 정책에 막혔습니다';return;}tr.remove();boardRun();boardStatus.textContent='Deleted · 삭제됐습니다';}});
+document.getElementById('bSubmit').addEventListener('click',async function(){var title=document.getElementById('bTitle').value.trim();if(!title){boardStatus.textContent='Enter a title · 제목을 입력하세요';return;}if(!me||!profile||!profile.is_admin){boardStatus.textContent='Admin only · 관리자만 등록·수정할 수 있습니다';return;}
+var rec={kind:'hr-board',date:document.getElementById('bDate').value||new Date().toISOString().slice(0,10),category:document.getElementById('bCategory').value,title:title,content:document.getElementById('bContent').value.trim(),amount:document.getElementById('bAmount').value};
+var btn=this;btn.disabled=true;boardStatus.textContent='Saving · 저장 중...';var r;
+if(editBoardId&&String(editBoardId).indexOf('seed')===0){r=await sb.from('posts').insert({category:'contacts-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Admin',country:(profile&&profile.country)||'Global',body:JSON.stringify(rec)}).select().single();if(!r.error)localStorage.setItem('hr-board-seed-hidden','1');}
+else if(editBoardId){r=await sb.from('posts').update({body:JSON.stringify(rec)}).eq('id',editBoardId).select();if(!r.error&&r.data&&r.data.length)r={data:r.data[0],error:null};else if(!r.error)r={data:null,error:{message:'Edit blocked by policy · 수정 권한 정책에 막혔습니다'}};}
+else r=await sb.from('posts').insert({category:'contacts-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Admin',country:(profile&&profile.country)||'Global',body:JSON.stringify(rec)}).select().single();
+btn.disabled=false;if(r.error){boardStatus.textContent=r.error.message;return;}
+if(editBoardId){var old=boardRows.querySelector('tr[data-id="'+editBoardId+'"]');if(old)old.remove();}
+addBoardRow(rec,r.data.id);sortBoard();boardRun();boardStatus.textContent=editBoardId?'Edited · 수정됐습니다':'Registered · 등록됐습니다';endBoardEdit();document.getElementById('bTitle').value='';document.getElementById('bContent').value='';document.getElementById('bAmount').value='';});
+document.getElementById('boardSearch').addEventListener('input',boardRun);
+document.getElementById('boardFilter').addEventListener('change',boardRun);
+document.getElementById('bDate').value=new Date().toISOString().slice(0,10);
+loadBoard();
+
 var KEY='sonamu-accounts-board-pw',gate=document.getElementById('gate'),msg=document.getElementById('gateMsg'),pw=document.getElementById('gatePw');
 if(!localStorage.getItem(KEY))msg.textContent='처음입니다. 사용할 관리자 비밀번호를 설정하세요';
 async function hash(v){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
