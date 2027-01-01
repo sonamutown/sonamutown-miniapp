@@ -1,17 +1,31 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>피클 사업 페이지 | SonamuTown 소나무타운</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico">
+<title>SonamuTown HR · 소나무타운 HR | SonamuTown 소나무타운</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico">
 <style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:0 auto;padding:20px 20px 110px;line-height:1.7;color:#203129;background:#fbfaf6}h1{color:#174b36}.card{background:#fff;border:1px solid #dce8df;border-radius:20px;padding:18px;margin:16px 0}input,textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px}button{width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.muted{color:#68766e}a{color:#1f8a57;font-weight:900}</style></head>
 <body>
 <div id="gate" style="position:fixed;inset:0;background:#fbfaf6;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px"><div style="max-width:360px;width:100%;background:#fff;border:1px solid #d8e6dc;border-radius:20px;padding:24px;text-align:center"><h2 style="color:#174b36;margin-top:0">관리자 비밀번호</h2><p id="gateMsg" style="color:#5a6b60">관리자 비밀번호를 입력하세요</p><input id="gatePw" type="password" autocomplete="current-password" style="text-align:center;font-size:20px"><button id="gatePasskey" type="button" style="margin-top:12px;background:#fff;color:#174b36;border:2px solid #174b36">🔑 패스키 · Face ID</button><button id="gateBtn" type="button" style="margin-top:12px">열기</button><p id="sync" class="muted">서버 저장 확인 중…</p></div></div>
-<h1 id="pageTitle">피클 사업 페이지</h1>
-<p class="muted">Admin only · 관리자 전용 · 서버 저장</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0"><button type="button" class="tab" data-tab="summary" style="width:auto;padding:10px 16px">요약</button><button type="button" class="tab" data-tab="content" style="width:auto;padding:10px 16px;background:#68766e">내용</button><button type="button" class="tab" data-tab="years" style="width:auto;padding:10px 16px;background:#68766e">년도별</button><button type="button" class="tab" data-tab="tax" style="width:auto;padding:10px 16px;background:#68766e">세무신고</button></div>
-<section class="card tabpane" id="pane-summary"><h2>요약</h2><input id="search" type="search" placeholder="검색: 제목·내용·년도"><p class="muted">모든 숫자 눌러 수정 · 수정하면 서버 저장</p><div id="summaryBox"></div></section>
+<h1 id="pageTitle">SonamuTown HR<br>소나무타운 HR</h1>
+<p class="muted">Admin only · 관리자 전용 · Server saved · 서버 저장 · English / 한글</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0"><button type="button" class="tab" data-tab="summary" style="width:auto;padding:10px 16px">Summary · 요약</button><button type="button" class="tab" data-tab="content" style="width:auto;padding:10px 16px;background:#68766e">Content · 내용</button><button type="button" class="tab" data-tab="years" style="width:auto;padding:10px 16px;background:#68766e">By Year · 년도별</button><button type="button" class="tab" data-tab="tax" style="width:auto;padding:10px 16px;background:#68766e">Tax Filing · 세무신고</button></div>
+<section class="card" id="hrBox"><h2>SonamuTown HR · 소나무타운 HR</h2>
+<h3>Overview · 현황</h3><p>Employees: <input class="hrnum" data-k="employees" type="number" value="4" style="width:90px;display:inline-block">명 · 직원 <b>4명</b></p>
+<h3>Employees · 직원</h3><ul><li>Kim CEO · 김대표</li><li>Lee Content · 이콘텐츠</li><li>Park Tutor · 박튜터</li><li>Choi Developer · 최개발</li></ul>
+<h3>Attendance · 근태</h3><p>Attendance check · 근태 확인: <input class="hrnum" data-k="attendance" type="number" value="4" style="width:90px;display:inline-block">명 출근 · present</p>
+<h3>Payroll · 급여</h3><p>Net pay total · 급여 실수령 합계: <input class="hrnum" data-k="netPay" type="number" value="9304000" style="width:160px;display:inline-block">원 · <b>9,304,000원</b></p>
+<h3>Onboarding Checklist · 온보딩 체크리스트</h3><ul><li>☐ Contract · 근로계약서</li><li>☐ ID / documents · 신분증·서류</li><li>☐ Bank account · 급여 계좌</li><li>☐ Insurance · 4대보험</li><li>☐ Account setup · 계정 발급</li><li>☐ Orientation · 오리엔테이션</li></ul>
+<p class="muted">All numbers editable · 모든 숫자 수정 가능 · Save to server · 서버에 저장</p></section>
+<section class="card tabpane" id="pane-summary"><h2>Summary · 요약</h2><input id="search" type="search" placeholder="검색: 제목·내용·년도"><p class="muted">모든 숫자 눌러 수정 · 수정하면 서버 저장</p><div id="summaryBox"></div></section>
 <section class="card tabpane" id="pane-years" style="display:none"><h2>년도별 목록 (최신순)</h2><p>2029년 · 2028년 · 2027년</p><textarea id="years" rows="8" placeholder="년도별 내용"></textarea></section>
 <section class="card tabpane" id="pane-tax" style="display:none"><h2>세무신고 (최신순)</h2><p>2029년 · 2028년 · 2027년</p><textarea id="tax" rows="8" placeholder="세무신고 메모"></textarea></section>
-<section class="card tabpane" id="pane-content"><label><b>제목</b><input id="title" value="피클 사업 페이지"></label>
-<label><b>내용</b><textarea id="content" rows="18" placeholder="내용을 입력하세요"></textarea></label>
+<section class="card tabpane" id="pane-content"><label><b>제목</b><input id="title" value="SonamuTown HR · 소나무타운 HR"></label>
+<label><b>Content · 내용</b><textarea id="content" rows="18" placeholder="Content · 내용을 입력하세요">SonamuTown HR
+소나무타운 HR
+
+Overview · 현황: Employees 4 · 직원 4명
+Employees · 직원: Kim CEO 김대표 / Lee Content 이콘텐츠 / Park Tutor 박튜터 / Choi Developer 최개발
+Attendance · 근태
+Payroll · 급여: Net pay 9,304,000원 · 실수령 9,304,000원
+Onboarding Checklist · 온보딩 체크리스트</textarea></label>
 <button id="saveBtn" type="button">서버에 저장</button><p id="status" class="muted"></p></section>
 <p><a href="/admin-invest/">← 사업·BIZ</a></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -26,12 +40,12 @@ if(!profile||!profile.is_admin){sync.textContent='관리자만 읽고 쓸 수 �
 var r=await sb.from('posts').select('*').eq('category','contacts-qa').order('created_at',{ascending:false}).limit(500);
 var found=null,chunks=[];(r.data||[]).forEach(function(post){try{var rec=JSON.parse(post.body);if(rec.kind==='business-pickle'&&!found){found=rec;rowId=post.id;}if(rec.kind==='business-pickle-chunk')chunks.push(rec);}catch(e){}});
 if(found&&chunks.length){try{found.data=JSON.parse(chunks.sort(function(a,b){return a.part-b.part}).map(function(c){return c.text}).join(''));}catch(e){}}
-if(found&&found.data){titleEl.value=found.data.title||titleEl.value;contentEl.value=found.data.content||'';document.getElementById('years').value=found.data.years||'';document.getElementById('tax').value=found.data.tax||'';renderSummary();document.getElementById('pageTitle').textContent=titleEl.value;sync.textContent='서버에서 불러옴 · 관리자 전용';}
+if(found&&found.data){titleEl.value=found.data.title||titleEl.value;if(found.data.content)contentEl.value=found.data.content;if(found.data.hr)document.querySelectorAll('.hrnum').forEach(function(el){if(found.data.hr[el.dataset.k]!=null)el.value=found.data.hr[el.dataset.k]});document.getElementById('years').value=found.data.years||'';document.getElementById('tax').value=found.data.tax||'';renderSummary();sync.textContent='서버에서 불러옴 · 관리자 전용';}
 else sync.textContent='서버 저장 준비됨 · 관리자 전용';}
 init();
 document.getElementById('saveBtn').addEventListener('click',async function(){
 if(!me||!profile||!profile.is_admin){status.textContent='관리자만 저장할 수 있습니다';return;}
-var payload=JSON.stringify({title:titleEl.value,content:contentEl.value,years:document.getElementById('years').value,tax:document.getElementById('tax').value});
+var hr={};document.querySelectorAll('.hrnum').forEach(function(el){hr[el.dataset.k]=el.value});var payload=JSON.stringify({title:titleEl.value,content:contentEl.value,hr:hr,years:document.getElementById('years').value,tax:document.getElementById('tax').value});
 var body=JSON.stringify({kind:'business-pickle',updated:new Date().toISOString()});var r;
 if(rowId)r=await sb.from('posts').update({body:body}).eq('id',rowId).select();
 else{r=await sb.from('posts').insert({category:'contacts-qa',video_url:null,image_url:null,author_id:me.id,nickname:(profile&&profile.nickname)||'Admin',country:(profile&&profile.country)||'Global',body:body}).select().single();if(r.data)rowId=r.data.id;}
@@ -39,7 +53,6 @@ if(r.error){status.textContent='서버 저장 실패: '+r.error.message;return;}
 await sb.from('posts').delete().eq('category','contacts-qa').eq('nickname','business-pickle-chunk');
 var rows=[],pos=0,part=0;while(pos<payload.length){var size=1200,text=payload.slice(pos,pos+size);while(JSON.stringify({kind:'business-pickle-chunk',part:part,text:text}).length>1800&&size>100){size=Math.floor(size/2);text=payload.slice(pos,pos+size);}rows.push({category:'contacts-qa',video_url:null,image_url:null,author_id:me.id,nickname:'business-pickle-chunk',country:(profile&&profile.country)||'Global',body:JSON.stringify({kind:'business-pickle-chunk',part:part,text:text})});pos+=size;part++;}
 var cr=rows.length?await sb.from('posts').insert(rows):{error:null};
-document.getElementById('pageTitle').textContent=titleEl.value;
 status.textContent=cr.error?('서버 저장 실패: '+cr.error.message):'서버에 저장됨 · 관리자 전용';});
 function renderSummary(){document.getElementById('summaryBox').textContent=(titleEl.value+' '+(contentEl.value||'').slice(0,300));}
 document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.tabpane').forEach(function(x){x.style.display='none'});document.getElementById('pane-'+b.dataset.tab).style.display='';renderSummary();});});
