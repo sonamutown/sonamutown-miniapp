@@ -24,7 +24,7 @@ td{font-size:17px}td.no{white-space:nowrap;font-size:17px;font-weight:400;color:
 .st-menu a span{display:flex;justify-content:center;margin-bottom:3px}.st-menu a svg{width:22px;height:22px}
 .search{width:100%;box-sizing:border-box;padding:14px 16px;font-size:17px;border:2px solid #b9d8c5;border-radius:16px;background:#fff;color:#203129}
 .search:focus{outline:3px solid #cde9d8;border-color:#1f8a57}
-.ym-row{display:flex;gap:8px;margin:10px 0 0}.ym-row select{flex:1;padding:12px;font:inherit;border:2px solid #b9d8c5;border-radius:14px;background:#fff;color:#203129;font-weight:700}
+.ym-row{display:flex;gap:8px;margin:10px 0 0}.ym-row select{flex:1;min-width:0;padding:12px;font:inherit;border:2px solid #b9d8c5;border-radius:14px;background:#fff;color:#203129;font-weight:700}
 #selfSearchCount{color:#68766e;margin:8px 2px 0;font-weight:700}
 #selfSearchEmpty{display:none;background:#fff;border:1px solid #dce8df;border-radius:16px;padding:16px;margin:16px 0;color:#68766e}
 .form label{display:block;font-weight:800;color:#174b36;margin:12px 0 4px}.form input,.form textarea,.form select{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #b9d8c5;border-radius:12px;background:#fff}.rowEdit,.rowDel{padding:6px 10px;border:1px solid #b9d8c5;border-radius:10px;background:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.rowDel{color:#b3261e}.form button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:14px;background:#174b36;color:#fff;font:inherit;font-weight:800;cursor:pointer}.form button:disabled{opacity:.55}#selfStatus{font-weight:700;color:#68766e}
@@ -35,18 +35,18 @@ td{font-size:17px}td.no{white-space:nowrap;font-size:17px;font-weight:400;color:
 <header class="st-top"><a class="st-brand" href="/" aria-label="Home"><span class="st-tree">🌲</span><span class="st-title">SONAMUTOWN<span class="st-sub" style="display:block">KOREAN TO THE WORLD</span></span></a></header>
 <h1>Family To-Do<br>가족 투두리스트</h1>
 <p class="tag">Admin only · 관리자 전용 — Free Global Korean Learning Community · 글로벌 무료 한국어 학습 커뮤니티</p>
-<input class="search" id="selfSearch" type="search" placeholder="Search year-month, name, to-do / 년-월·이름·투두 검색" aria-label="Search family to-do / 가족 투두 검색">
+<input class="search" id="selfSearch" type="search" placeholder="Search date, name, to-do / 날짜·이름·투두 검색" aria-label="Search family to-do / 가족 투두 검색">
 <div class="ym-row"><select id="filterYear" aria-label="Filter year / 년도 선택"><option value="">All years / 년도 전체</option></select><select id="filterMonth" aria-label="Filter month / 월 선택"><option value="">All months / 월 전체</option></select><select id="filterItem" aria-label="Filter name / 이름 선택"><option value="">All names / 이름 전체</option><option>Toma</option><option>Karen</option><option>Anna</option><option>Angela</option><option>Family</option></select></div>
 <p id="selfSearchCount" aria-live="polite"></p>
 <p id="selfSearchEmpty">No matching records / 검색 결과가 없습니다</p>
 <section class="card form" id="selfFormCard"><h2 style="margin-top:0">Add a To-Do<br>가족 투두 직접 등록</h2><p id="selfAuth">Checking login / 로그인 확인 중</p>
-<label>Year · Month / 년도 · 월 선택</label><div class="ym-row" style="margin:4px 0 0"><select id="sfYear" aria-label="Year / 년도 선택"></select><select id="sfMonth" aria-label="Month / 월 선택"></select></div>
+<label>Date / 날짜 선택</label><div class="ym-row" style="margin:4px 0 0"><select id="sfYear" aria-label="Year / 년도 선택"></select><select id="sfMonth" aria-label="Month / 월 선택"></select><select id="sfDay" aria-label="Day / 일 선택"></select></div>
 <label>Name / 이름<select id="sfItem" aria-label="Name / 이름 선택"><option selected>Toma</option><option>Karen</option><option>Anna</option><option>Angela</option><option>Family</option></select></label>
 <label>To-Do · Memo / 투두·메모 *<textarea id="sfMemo" rows="3" placeholder="To-do (line breaks OK) / 할 일을 적어 주세요 (줄바꿈 가능)"></textarea></label>
 <button id="sfSubmit" type="button">Register / 등록하기</button><button id="cancelEdit" type="button" style="display:none;background:#68766e">Cancel edit / 수정 취소</button><p id="selfStatus" aria-live="polite"></p></section>
 <h2>Family To-Do<br>가족 투두 목록</h2>
 <div class="table-wrap"><table><colgroup><col style="width:96px"><col style="width:96px"><col style="width:328px"><col style="width:120px"></colgroup>
-<thead><tr><th>Year-Month<br>년-월</th><th>Name<br>이름</th><th>To-Do · Memo<br>투두·메모</th><th>Manage<br>관리</th></tr></thead>
+<thead><tr><th>Date<br>날짜</th><th>Name<br>이름</th><th>To-Do · Memo<br>투두·메모</th><th>Manage<br>관리</th></tr></thead>
 <tbody id="selfRows"></tbody>
 </table></div>
 <p style="text-align:left;margin:18px 0"><a href="/library/" style="font-weight:900;font-size:21px">← 소나무·Library</a></p>
@@ -62,7 +62,7 @@ function esc(t){var d=document.createElement('div');d.textContent=t||'';return d
 var filterYear=document.getElementById('filterYear'),filterMonth=document.getElementById('filterMonth'),filterItem=document.getElementById('filterItem');
 function run(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));var q=input.value.trim().toLowerCase(),shown=0,fy=filterYear.value,fm=filterMonth.value,fi=filterItem.value;rows.forEach(function(row){var d=row.dataset.date||'';var ok=(!q||row.textContent.toLowerCase().indexOf(q)>-1)&&(!fy||d.slice(0,4)===fy)&&(!fm||d.slice(5,7)===fm)&&(!fi||(row.dataset.item||'Toma')===fi);row.style.display=ok?'':'none';if(ok)shown++;});count.textContent=(q||fy||fm||fi)?('Results '+shown+' / 검색 결과 '+shown+'개'):('All '+rows.length+' / 전체 '+rows.length+'개');empty.style.display=shown?'none':'block';}
 function sortRows(){var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));rows.sort(function(a,b){var da=a.dataset.date||'',db=b.dataset.date||'';if(da!==db)return db<da?-1:1;return (Number(b.dataset.id)||0)-(Number(a.dataset.id)||0);});rows.forEach(function(row){tbody.appendChild(row);});}
-function fmtDate(v){var m=String(v||'').match(/(\d{4})[-./](\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2):(v||'');}
+function fmtDate(v){var m=String(v||'').match(/(\d{4})[-./](\d{1,2})(?:[-./](\d{1,2}))?/);return m?m[1]+'-'+('0'+m[2]).slice(-2)+(m[3]?'-'+('0'+m[3]).slice(-2):''):(v||'');}
 function addRow(c,no){c.memo=c.memo||c.habit||'';delete c.habit;c.date=fmtDate(c.date);c.item=c.item||'Toma';var tr=document.createElement('tr');tr.innerHTML='<td class="no">'+esc(c.date)+'</td><td class="no">'+esc(c.item)+'</td><td class="left">'+esc(c.memo)+'</td><td><button type="button" class="rowEdit">수정</button> <button type="button" class="rowDel">삭제</button></td>';tr.dataset.id=no||'';tr.dataset.date=c.date||'';tr.dataset.item=c.item||'Toma';tr.dataset.json=JSON.stringify(c);tbody.appendChild(tr);sortRows();}
 function fillFilterYears(){var minY=new Date().getFullYear()-10;Array.prototype.forEach.call(tbody.querySelectorAll('tr'),function(r){if(r.dataset.date){var y=Number(r.dataset.date.slice(0,4));if(y&&y<minY)minY=y;}});var cur=filterYear.value;filterYear.innerHTML='<option value="">All years / 년도 전체</option>';for(var y=2060;y>=minY;y--){var o=document.createElement('option');o.value=String(y);o.textContent=y+'년';filterYear.appendChild(o);}filterYear.value=cur;}
 async function load(){var r=await sb.from('posts').select('*').eq('category','contacts-qa').order('created_at',{ascending:false}).limit(500);if(r.error){status.textContent=r.error.message;return;}var items=[{record:{kind:'familytodo',date:'2027-01',item:'Family',memo:'큰 딸 국민연금 납입중지 신청 — 미국 가서'},id:'',created:''}];(r.data||[]).forEach(function(post){try{var rec=JSON.parse(post.body);if(rec.kind==='familytodo')items.push({record:rec,id:post.id,created:post.created_at||''});}catch(e){}});items.sort(function(a,b){var da=a.record.date||'',db=b.record.date||'';if(da!==db)return db<da?-1:1;if(a.created!==b.created)return b.created<a.created?-1:1;return (Number(b.id)||0)-(Number(a.id)||0);});items.forEach(function(item){addRow(item.record,item.id);});fillFilterYears();run();}
@@ -80,7 +80,7 @@ btn.addEventListener('click',async function(){
  var memo=document.getElementById('sfMemo').value.replace(/\r\n?/g,'\n').trim();if(!memo){status.textContent='Enter a to-do / 투두를 입력하세요';return;}
  if(!me){status.textContent='Log in first / 먼저 로그인하세요';return;}
  if(!profile||profile.is_admin!==true){status.textContent='Admin only / 관리자만 등록할 수 있습니다';return;}
- var record={kind:'familytodo',date:document.getElementById('sfYear').value+'-'+document.getElementById('sfMonth').value,item:document.getElementById('sfItem').value||'Toma',memo:memo};
+ var record={kind:'familytodo',date:document.getElementById('sfYear').value+'-'+document.getElementById('sfMonth').value+'-'+document.getElementById('sfDay').value,item:document.getElementById('sfItem').value||'Toma',memo:memo};
  btn.disabled=true;status.textContent='Registering / 등록 중...';
  var r;
  if(editId){r=await sb.from('posts').update({body:JSON.stringify(record)}).eq('id',editId).select();
@@ -90,9 +90,9 @@ btn.addEventListener('click',async function(){
  btn.disabled=false;
  if(r.error){status.textContent=r.error.message;return;}
  if(editId){var old=tbody.querySelector('tr[data-id="'+editId+'"]');if(old)old.remove();}addRow(record,r.data.id);fillFilterYears();run();status.textContent=editId?'Edited / 수정됐습니다':'Registered / 등록됐습니다';endEdit();
- ['sfMemo'].forEach(function(id){document.getElementById(id).value='';});setYM(new Date().toISOString().slice(0,7));document.getElementById('sfItem').value='Toma';
+ ['sfMemo'].forEach(function(id){document.getElementById(id).value='';});setYM(new Date().toISOString().slice(0,10));document.getElementById('sfItem').value='Toma';
 });
-(function(){var now=new Date(),sy=document.getElementById('sfYear'),sm=document.getElementById('sfMonth');for(var y=2060;y>=now.getFullYear()-10;y--){var o=document.createElement('option');o.value=String(y);o.textContent=y+'년';sy.appendChild(o);}for(var m=1;m<=12;m++){var mm=('0'+m).slice(-2),o2=document.createElement('option');o2.value=mm;o2.textContent=m+'월';sm.appendChild(o2);var o3=document.createElement('option');o3.value=mm;o3.textContent=m+'월';filterMonth.appendChild(o3);}window.setYM=function(v){var p=String(v||'').split('-');if(p[0])sy.value=p[0];if(p[1])sm.value=p[1];};setYM(now.toISOString().slice(0,7));fillFilterYears();})();
+(function(){var now=new Date(),sy=document.getElementById('sfYear'),sm=document.getElementById('sfMonth'),sd=document.getElementById('sfDay');for(var d=1;d<=31;d++){var dd=('0'+d).slice(-2),od=document.createElement('option');od.value=dd;od.textContent=d+'일';sd.appendChild(od);}for(var y=2060;y>=now.getFullYear()-10;y--){var o=document.createElement('option');o.value=String(y);o.textContent=y+'년';sy.appendChild(o);}for(var m=1;m<=12;m++){var mm=('0'+m).slice(-2),o2=document.createElement('option');o2.value=mm;o2.textContent=m+'월';sm.appendChild(o2);var o3=document.createElement('option');o3.value=mm;o3.textContent=m+'월';filterMonth.appendChild(o3);}window.setYM=function(v){var p=String(v||'').split('-');if(p[0])sy.value=p[0];if(p[1])sm.value=p[1];if(p[2])sd.value=p[2];};setYM(now.toISOString().slice(0,10));fillFilterYears();})();
 filterYear.addEventListener('change',run);filterMonth.addEventListener('change',run);filterItem.addEventListener('change',run);input.addEventListener('input',run);run();checkAuth();load();
 })();
 </script>
