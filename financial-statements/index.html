@@ -548,6 +548,14 @@ select.inp { appearance: none; -webkit-appearance: none; padding-right: 34px; te
   #stmt-body > * { min-width: 0; }
   #stmt-body > .full { grid-column: 1 / -1; }
 }
+
+.fs-edit-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border-radius:var(--radius-item);padding:8px 12px;font-size:13px;font-weight:700}
+.fs-edit-bar button{appearance:none;border:0;background:var(--fill);color:var(--text);border-radius:999px;min-height:44px;padding:0 12px;font-weight:700;cursor:pointer;flex:none}
+.fs-num-input{appearance:none;-webkit-appearance:none;border:0;border-bottom:2px dashed currentColor;background:rgb(127 127 127/.12);color:inherit;font:inherit;font-weight:inherit;text-align:right;padding:2px 4px;margin:0;border-radius:6px;min-height:36px;max-width:100%}
+.fs-num-input:focus{outline:2px solid var(--key);outline-offset:1px;background:var(--fill)}
+.hero .fs-num-input{background:rgb(255 255 255/.18);color:#fff}
+.hero .fs-num-input:focus{outline-color:#fff;background:rgb(255 255 255/.25)}
+td.num .fs-num-input{width:9.5em}
 </style>
 </head>
 <body>
@@ -603,6 +611,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
 </script>
 
 <main class="wrap">
+  <div class="fs-edit-bar"><span>모든 숫자 눌러 수정 · 수정하면 서버 저장</span><button type="button" id="fs-reset-nums">수정값 초기화</button></div>
   <nav class="tabs" role="tablist" aria-label="화면 선택">
     <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-summary" id="tab-summary" data-tab="summary">요약</button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-journal" id="tab-journal" data-tab="journal">거래입력</button>
@@ -3264,6 +3273,80 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     for (i = 0; i < list.length; i++) list[i].addEventListener("click", function () { pendingSnap = null; renderTab(); });
   }
 
+
+  /* ---------- 모든 숫자 직접 수정 (서버 저장) ---------- */
+  var FS_OV_KEY = "stf_num_overrides_v1";
+  function fsOverrides() { var o = parseJSON(lsGet(FS_OV_KEY), {}); return (o && typeof o === "object") ? o : {}; }
+  function fsSaveOverride(key, val) {
+    var o = fsOverrides();
+    if (val === null || val === "") delete o[key]; else o[key] = val;
+    lsSet(FS_OV_KEY, JSON.stringify(o));
+  }
+  function fsFmtVal(v) {
+    if (v === "" || v === null || v === undefined) return "";
+    var n = Number(String(v).replace(/,/g, ""));
+    if (!isFinite(n)) return String(v);
+    return Number.isInteger(n) ? n.toLocaleString("ko-KR") : String(n);
+  }
+  var FS_NUM_SEL = ".hero-big,.hero-tile-v,.stat-v,.cf-val,.cf-net-v,.sim-big-v,.sim-out-v,.is-net-v,.st-amt,.st-total-v,.uni-amt,.year-row .v,.share-val,td.num,.st-group-head>span:last-child";
+  function applyEditableNumbers() {
+    var panels = document.querySelectorAll(".panel");
+    var ov = fsOverrides();
+    panels.forEach(function (panel) {
+      var els = panel.querySelectorAll(FS_NUM_SEL);
+      els.forEach(function (el, idx) {
+        if (el.querySelector(".fs-num-input")) return;
+        if (el.closest("button")) return;
+        var text = el.textContent.replace(/\s+/g, " ").trim();
+        var m = text.match(/-?[\d,]+(?:\.\d+)?/);
+        if (!m && text !== "—" && text !== "-") return;
+        var card = el.closest(".card,.hero,details");
+        var row = el.closest("tr,.st-row,.share-row,.year-row,.cf-row,.stat,.sim-out,.hero-tile");
+        var rowKey = row ? (row.id || row.getAttribute("data-code") || row.getAttribute("data-type") || row.getAttribute("data-n") || row.getAttribute("data-month") || "") : "";
+        var key = panel.id + "|" + (el.id || ((card && card.id) || "") + "|" + el.className + "|" + rowKey + "|" + idx);
+        var suffix = m ? text.slice(m.index + m[0].length).trim() : "";
+        var prefix = m ? text.slice(0, m.index).trim() : "";
+        var input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "decimal";
+        input.autocomplete = "off";
+        input.className = "fs-num-input";
+        input.setAttribute("aria-label", "숫자 수정");
+        input.dataset.fsKey = key;
+        var cur = Object.prototype.hasOwnProperty.call(ov, key) ? ov[key] : (m ? m[0] : "");
+        input.value = fsFmtVal(cur);
+        input.placeholder = "숫자 입력";
+        var len = Math.max(4, String(input.value).length + 1);
+        input.style.width = "min(100%," + len + "ch)";
+        input.addEventListener("input", function () {
+          var v = input.value.replace(/,/g, "").trim();
+          if (v === "" || /^-?\d*(\.\d*)?$/.test(v)) fsSaveOverride(key, v);
+        });
+        input.addEventListener("blur", function () {
+          var v = input.value.replace(/,/g, "").trim();
+          if (v === "") { fsSaveOverride(key, null); renderTab(); return; }
+          input.value = fsFmtVal(v);
+          input.style.width = "min(100%," + Math.max(4, input.value.length + 1) + "ch)";
+          showToast("숫자를 수정했어요 · 서버 저장 중");
+        });
+        input.addEventListener("click", function (e) { e.stopPropagation(); });
+        el.textContent = "";
+        if (prefix) el.appendChild(document.createTextNode(prefix + " "));
+        el.appendChild(input);
+        if (suffix) el.appendChild(document.createTextNode(" " + suffix));
+      });
+    });
+  }
+  var fsObsTimer = null;
+  function watchEditableNumbers() {
+    var main = document.querySelector("main.wrap");
+    if (!main || !window.MutationObserver) return;
+    new MutationObserver(function () {
+      clearTimeout(fsObsTimer);
+      fsObsTimer = setTimeout(applyEditableNumbers, 60);
+    }).observe(main, { childList: true, subtree: true });
+  }
+
   /* ---------- 탭 · 초기화 ---------- */
   function renderTab() {
     if (state.tab === "summary") {
@@ -3285,6 +3368,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
       renderSnap();
       bindSnap();
     }
+    applyEditableNumbers();
   }
   function setTab(tab) {
     if (TABS.indexOf(tab) === -1) tab = "summary";
@@ -3315,6 +3399,9 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     byId("sheet-del").addEventListener("click", onSheetDel);
     byId("sheet-close").addEventListener("click", closeTextSheet);
     byId("text-back").addEventListener("click", function (ev) { if (ev && ev.target === this) closeTextSheet(); });
+    var fsReset = byId("fs-reset-nums");
+    if (fsReset) fsReset.addEventListener("click", function () { lsDel(FS_OV_KEY); showToast("숫자 수정값을 초기화했어요"); renderTab(); });
+    watchEditableNumbers();
     setTab(state.tab);
   }
 
