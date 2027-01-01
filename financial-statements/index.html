@@ -578,7 +578,7 @@ td.num .fs-num-input{width:9.5em}
 (function(){
 var sb=window.supabase.createClient('https://wgtpxscigblediugqqtq.supabase.co','sb_publishable_WT9OZ9m8kCTErjpsRI5twg_QVrM0T5a');
 var me=null,profile=null,rowId=null,saveTimer=null,seeded=false;
-function keys(){var out={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(k.indexOf('stf_')===0||k==='st_sim_bp_v2'))out[k]=localStorage.getItem(k);}return out;}
+function keys(){var out={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(k.indexOf('stf_')===0||k==='st_sim_bp_v3'))out[k]=localStorage.getItem(k);}return out;}
 async function save(){if(!me||!profile||!profile.is_admin)return;var payload=JSON.stringify(keys());
  var body=JSON.stringify({kind:'financial-statements',updated:new Date().toISOString()});var r;
  if(rowId){r=await sb.from('posts').update({body:body}).eq('id',rowId).select();}
@@ -593,7 +593,7 @@ async function save(){if(!me||!profile||!profile.is_admin)return;var payload=JSO
  if(el)el.textContent=cr.error?('서버 저장 실패: '+cr.error.message):'서버에 저장됨 · 관리자 전용';}
 function schedule(){clearTimeout(saveTimer);saveTimer=setTimeout(save,800);}
 var origSet=localStorage.setItem.bind(localStorage),origRemove=localStorage.removeItem.bind(localStorage);
-localStorage.setItem=function(k,v){origSet(k,v);if(seeded&&(String(k).indexOf('stf_')===0||k==='st_sim_bp_v2'))schedule();};
+localStorage.setItem=function(k,v){origSet(k,v);if(seeded&&(String(k).indexOf('stf_')===0||k==='st_sim_bp_v3'))schedule();};
 localStorage.removeItem=function(k){origRemove(k);if(seeded)schedule();};
 async function init(){var u=await sb.auth.getUser();me=u.data&&u.data.user;
  if(!me){document.getElementById('fsMsg').textContent='관리자 로그인이 필요합니다';return;}
@@ -686,7 +686,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
        쓰며 '잠정 시뮬레이션'으로 표시한다. 402 대학 중개 수수료 계산기는
        보조 시나리오로 접어 둔다.
      · 저장 키: stf_v_<id>(전표), stf_uni_<id>(대학 계약),
-       stf_sim_*(402 보조 계산기), st_sim_bp_v2(2027~2029 3개년 시뮬레이터),
+       stf_sim_*(402 보조 계산기), st_sim_bp_v3(2027~2029 3개년 시뮬레이터),
        stf_snap_YYYY-MM(스냅샷), stf_period_start / stf_period_end / stf_bs_date(기간)
      · 로드 시 localStorage에 초기값을 쓰지 않는다.
      ================================================================ */
@@ -734,9 +734,9 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     { code: "506", name: "결제·송금 수수료", type: "비용", cls: "판매관리비", pic: "credit-card" },
     { code: "507", name: "사무·운영비", type: "비용", cls: "판매관리비", pic: "paper-clips" },
     { code: "508", name: "출장·교통비", type: "비용", cls: "판매관리비", pic: "transit-card" },
-    { code: "509", name: "감가상각비", type: "비용", cls: "판매관리비", pic: "desk" },
+    { code: "509", name: "세무기타비용", type: "비용", cls: "판매관리비", pic: "desk" },
     { code: "510", name: "기타비용", type: "비용", cls: "판매관리비", pic: null },
-    { code: "602", name: "이자비용", type: "비용", cls: "영업외비용", pic: "utility-bill" }
+    { code: "602", name: "법인세비용", type: "비용", cls: "영업외비용", pic: "utility-bill" }
   ];
   var acctByCode = {};
   ACCOUNTS.forEach(function (a) { acctByCode[a.code] = a; });
@@ -2162,7 +2162,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
     }).join("");
     el.innerHTML =
       '<div class="card full" id="tax-head-card"><div class="card-head"><h2 class="card-title">세무신고 (최신순)</h2><span class="card-meta">체크·상태·메모 서버 저장</span></div>' +
-      '<div class="foot-note">사업자 유형과 과세 유형에 따라 신고 항목과 기한이 다릅니다. 실제 신고 전 홈택스와 세무사 확인이 필요합니다. 모든 숫자는 눌러 수정할 수 있습니다.</div>' +
+      '<div class="foot-note">세무신고 안내: 509 세무기타비용과 602 법인세비용 계정으로 세무 관련 비용을 기록합니다. 사업자 유형과 과세 유형에 따라 신고 항목과 기한이 다릅니다. 실제 신고 전 홈택스와 세무사 확인이 필요합니다. 모든 숫자는 눌러 수정할 수 있습니다.</div>' +
       '<a class="btn-fill" href="https://www.hometax.go.kr" target="_blank" rel="noopener">홈택스 열기</a></div>' + cards;
   }
   function bindTax() {
@@ -2330,7 +2330,7 @@ document.getElementById('fsPasskey').addEventListener('click',async function(){t
   }
 
   /* ---------- 4-2) 2027~2029 3개년 사업계획 시뮬레이션 (PDF 2027–2029) ---------- */
-  var BP_STORE_KEY = "st_sim_bp_v2";
+  var BP_STORE_KEY = "st_sim_bp_v3";
   var BP_YEARS = [2027, 2028, 2029];
   var BP_COMMON_DEF = { d4Fee: 1000000, d2Fee: 2000000, eduFee: 600000, settleFee: 300000, d4Rate: 80, d2Rate: 50 };
   var BP_COMMON_FIELDS = [
@@ -3643,7 +3643,7 @@ var DICT=[
 ["계정과목","Account"],["계정코드","Account Code"],["재무제표 구분","Statement Category"],["유형","Type"],
 ["전표 추가","Add Entry"],["전표","Entry"],["거래일자","Date"],["거래 내용","Description"],["거래처/상대방","Counterparty"],["거래처","Counterparty"],["증빙","Evidence"],["분류","Category"],["차변","Debit"],["대변","Credit"],["금액","Amount"],["날짜","Date"],["내용","Description"],["메모","Memo"],["번호","No."],
 ["대학별 정산·계약","University Settlement & Contracts"],["대학 추가","Add University"],["대학명","University"],["대학","University"],["과정 유형","Program Type"],["수수료 방식","Commission Type"],["수수료율","Commission Rate"],["수수료","Commission"],["정산","Settlement"],["계약 목록","Contracts"],["계약","Contract"],
-["부가가치세","VAT"],["원천세","Withholding Tax"],["법인세","Corporate Tax"],["종합소득세","Income Tax"],["지방소득세","Local Income Tax"],["4대보험","Social Insurance"],["급여","Payroll"],["홈택스","Hometax"],["세무 메모","Tax Memo"],["신고완료","Filed"],["신고중","Filing"],["준비","Ready"],["해당없음","N/A"],["체크","Check"],["상태","Status"],
+["부가가치세","VAT"],["원천세","Withholding Tax"],["법인세","Corporate Tax"],["종합소득세","Income Tax"],["지방소득세","Local Income Tax"],["4대보험","Social Insurance"],["급여","Payroll"],["홈택스","Hometax"],["세무 메모","Tax Memo"],["세무기타비용","Other Tax Expenses"],["법인세비용","Corporate Tax Expense"],["세무신고 안내","Tax Filing Guide"],["신고완료","Filed"],["신고중","Filing"],["준비","Ready"],["해당없음","N/A"],["체크","Check"],["상태","Status"],
 ["가정 입력","Assumptions"],["가정값 초기화","Reset Assumptions"],["기본값 복원","Restore Defaults"],["초기화","Reset"],["저장","Save"],["취소","Cancel"],["삭제","Delete"],["닫기","Close"],["열기","Open"],["추가","Add"],["수정","Edit"],["검색","Search"],["복사할 내용","Copy"],["안내","Guide"],["사용 순서","How to Use"],
 ["최신 년도 맨 위","Latest year first"],["최신순","Latest First"],["년도","Year"],["연도","Year"],["기간","Period"],["기준일","As of"],["조회","View"],["합계","Total"],["차이","Difference"],["일치","Balanced"],["검산 차이","Check Difference"],
 ["학생","Students"],["인원","People"],["목표","Target"],["시나리오","Scenario"],["가정","Assumption"],["단위: 원","Unit: KRW"],["원","KRW"],["명","people"],["건","entries"],["곳","places"],["개","items"],
