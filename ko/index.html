@@ -195,7 +195,7 @@ let currentCountry='Travel';
 async function loadCountry(){if(!currentCountry)return;
  const {data}=await sb.from('posts').select('*').eq('category','country-'+currentCountry).order('created_at',{ascending:false}).limit(50);
  const comments=await fetchComments(data||[]);const box=document.getElementById('countryPosts');box.innerHTML='';
- (data||[]).forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent=flagOf(post.country||currentCountry)+' '+(post.country||currentCountry)+' · '+post.nickname;const b=document.createElement('p');b.textContent=post.body;d.append(t,b);addImage(d,post);addVideo(d,post);commentSection(d,post,comments[post.id],loadCountry);adminTools(d,post,loadCountry);box.append(d);});
+ (data||[]).forEach(post=>{const d=document.createElement('div');d.className='post';const t=document.createElement('div');t.className='post-top';t.textContent=flagOf(post.country||currentCountry)+' '+(post.country||currentCountry)+' · '+post.nickname+' · '+new Date(post.created_at).toLocaleDateString();const b=document.createElement('p');b.textContent=post.body;d.append(t,b);addImage(d,post);addVideo(d,post);commentSection(d,post,comments[post.id],loadCountry);adminTools(d,post,loadCountry);box.append(d);});
  if(!data||!data.length)box.innerHTML='<div class="post"><p>No posts yet in '+currentCountry+'. Be the first! 🌲</p></div>';}
 document.querySelectorAll('[data-country]').forEach(b=>b.addEventListener('click',()=>{currentCountry=b.dataset.country;
  document.getElementById('countryBoard').style.display='block';
