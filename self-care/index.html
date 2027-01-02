@@ -45,7 +45,7 @@ td{font-size:17px}td.no{white-space:nowrap;font-size:17px;font-weight:400;color:
 <label>Memo · Note / 메모-비고 *<textarea id="sfMemo" rows="3" placeholder="Memo (line breaks OK) / 메모를 적어 주세요 (줄바꿈 가능)"></textarea></label>
 <button id="sfSubmit" type="button">Register / 등록하기</button><button id="cancelEdit" type="button" style="display:none;background:#68766e">Cancel edit / 수정 취소</button><p id="selfStatus" aria-live="polite"></p></section>
 <h2>Self Care<br>자기관리 목록</h2>
-<div class="table-wrap"><table><colgroup><col style="width:96px"><col style="width:96px"><col style="width:448px"><col style="width:120px"></colgroup>
+<p><button type="button" id="csvBtn">CSV로 다운로드 · Download CSV</button></p><div class="table-wrap"><table><colgroup><col style="width:96px"><col style="width:96px"><col style="width:448px"><col style="width:120px"></colgroup>
 <thead><tr><th>Year-Month<br>년-월</th><th>Name<br>이름</th><th>Memo · Note<br>메모-비고</th><th>Manage<br>관리</th></tr></thead>
 <tbody id="selfRows"></tbody>
 </table></div>
@@ -95,5 +95,5 @@ btn.addEventListener('click',async function(){
 filterYear.addEventListener('change',run);filterMonth.addEventListener('change',run);filterItem.addEventListener('change',run);input.addEventListener('input',run);run();checkAuth();load();
 })();
 </script>
-</body>
+<script>document.getElementById('csvBtn').addEventListener('click',function(){var rows=[['날짜','이름','내용']];document.querySelectorAll('#selfRows tr').forEach(function(r){rows.push([r.children[0].textContent,r.children[1].textContent,r.children[2].textContent]);});var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='sonamutown-self-care.csv';a.click();});</script></body>
 </html>
