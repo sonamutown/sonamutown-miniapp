@@ -1,3 +1,7 @@
 name = "sonamutown-miniapp"
 compatibility_date = "2026-12-21"
 pages_build_output_dir = "."
+
+[[kv_namespaces]]
+binding = "VISITS_KV"
+id = "266df3dae470400081927897425a883b"
