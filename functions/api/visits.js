@@ -9,6 +9,6 @@ export async function onRequestPost({request,env}){
 export async function onRequestGet({env}){
  const kv=env.VISITS_KV; if(!kv) return Response.json({total:0,day:{},month:{},year:{},country:{}});
  const out={total:parseInt(await kv.get('total')||'0',10),day:{},month:{},year:{},country:{}};
- let cursor; do{const list=await kv.list({cursor}); for(const k of list.keys){const [p,...rest]=k.name.split(':'); if(out[p]) out[p][rest.join(':')]=parseInt(await kv.get(k.name)||'0',10);} cursor=list.list_complete?null:list.cursor;}while(cursor);
+ let cursor; do{const list=await kv.list(cursor?{cursor}:{}); for(const k of list.keys){const [p,...rest]=k.name.split(':'); if(out[p]) out[p][rest.join(':')]=parseInt(await kv.get(k.name)||'0',10);} cursor=list.list_complete?null:list.cursor;}while(cursor);
  return Response.json(out);
 }
